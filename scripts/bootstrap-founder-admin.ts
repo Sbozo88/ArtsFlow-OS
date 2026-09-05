@@ -90,24 +90,28 @@ export async function bootstrapFounderAdmin(options: BootstrapOptions): Promise<
   const existingUserSnap = await getDoc(userRef);
   const existingUserData = existingUserSnap.exists() ? existingUserSnap.data() : {};
 
-  await setDoc(
-    userRef,
-    {
-      ...existingUserData,
-      uid,
-      email,
-      displayName: existingUserData.displayName || displayName,
-      role: 'super_admin',
-      platformRole: 'super_admin',
-      status: 'active',
-      updatedAt: now,
-      updatedBy: 'bootstrap_script',
-      createdAt: existingUserData.createdAt || now,
-      createdBy: existingUserData.createdBy || 'bootstrap_script'
-    },
-    { merge: true }
-  );
-  console.log(`✔ Global user profile established with platformRole = 'super_admin'.`);
+  if (existingUserData.platformRole !== 'super_admin') {
+    await setDoc(
+      userRef,
+      {
+        ...existingUserData,
+        uid,
+        email,
+        displayName: existingUserData.displayName || displayName,
+        role: 'super_admin',
+        platformRole: 'super_admin',
+        status: 'active',
+        updatedAt: now,
+        updatedBy: 'bootstrap_script',
+        createdAt: existingUserData.createdAt || now,
+        createdBy: existingUserData.createdBy || 'bootstrap_script'
+      },
+      { merge: true }
+    );
+    console.log(`✔ Global user profile established with platformRole = 'super_admin'.`);
+  } else {
+    console.log(`✔ Global user profile already has platformRole = 'super_admin', skipping update.`);
+  }
 
   // 2. Create / Update Demo Organisation
   console.log(`[2/5] Establishing Demo Organisation (organisations/${DEMO_ORGANISATION_ID})...`);

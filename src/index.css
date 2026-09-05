@@ -6,6 +6,14 @@
   --color-primary-dark: #4338ca;
   --color-secondary: #64748b;
   --font-sans: "Inter", "Roboto", "Helvetica Neue", sans-serif;
+  
+  /* ArtsFlow Platform Super Admin Theme */
+  --color-platform-bg: #EDEDED;
+  --color-platform-canvas: #F4F2EC;
+  --color-platform-surface: #FAF9F5;
+  --color-platform-secondary: #F2F0EA;
+  --color-platform-dark: #292929;
+  --color-platform-accent: #FBBF24;
 }
 
 @layer base {

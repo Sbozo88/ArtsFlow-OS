@@ -15,6 +15,7 @@ import { useActiveOrganisation } from '../../../contexts/ActiveOrganisationConte
 import { organisationRepository } from '../../../repositories/organisationRepository';
 import { organisationMembershipRepository } from '../../../repositories/organisationMembershipRepository';
 import type { Organisation, OrganisationMembership } from '../../../types';
+import { bootstrapFounderAdmin } from '../../../../scripts/bootstrap-founder-admin';
 
 export const DEMO_ORGANISATION_ID = 'org_demo_artsflow';
 
@@ -26,6 +27,7 @@ export const FounderAccessDiagnosticCard: React.FC = () => {
   const [demoMembership, setDemoMembership] = useState<OrganisationMembership | null>(null);
   const [loading, setLoading] = useState(true);
   const [switching, setSwitching] = useState(false);
+  const [bootstrapping, setBootstrapping] = useState(false);
 
   const handleOpenDemoAcademy = async () => {
     if (!demoOrg) return;
@@ -40,6 +42,27 @@ export const FounderAccessDiagnosticCard: React.FC = () => {
       navigate('/dashboard');
     } finally {
       setSwitching(false);
+    }
+  };
+
+  const handleBootstrapDemo = async () => {
+    if (!user || !user.email) return;
+    try {
+      setBootstrapping(true);
+      await bootstrapFounderAdmin({
+        email: user.email,
+        uid: user.uid,
+        displayName: user.displayName || 'Platform Founder',
+        dryRun: false,
+        sendReset: false
+      });
+      // Refresh the page or context so it picks up the new organisation
+      window.location.reload();
+    } catch (err) {
+      console.error('Failed to bootstrap demo organisation:', err);
+      alert('Failed to bootstrap demo organisation: ' + (err as Error).message);
+    } finally {
+      setBootstrapping(false);
     }
   };
 
@@ -221,6 +244,14 @@ export const FounderAccessDiagnosticCard: React.FC = () => {
                 <span>Not assigned</span>
               </div>
               <div className="text-[10px] text-slate-400 mt-0.5">Separate from platform</div>
+              <button
+                type="button"
+                onClick={handleBootstrapDemo}
+                disabled={bootstrapping}
+                className="mt-2 w-full text-center px-2 py-1 text-[10px] font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded shadow-sm transition-colors cursor-pointer disabled:opacity-50"
+              >
+                {bootstrapping ? 'Bootstrapping...' : 'Bootstrap Demo Academy'}
+              </button>
             </>
           )}
         </div>

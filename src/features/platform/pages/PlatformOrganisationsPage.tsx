@@ -8,7 +8,8 @@ import {
   RefreshCw,
   AlertTriangle,
   X,
-  Sparkles
+  Sparkles,
+  ChevronDown
 } from 'lucide-react';
 import {
   platformOrganisationService
@@ -217,14 +218,14 @@ export const PlatformOrganisationsPage: React.FC = () => {
   const getOnboardingBadge = (obStatus?: string) => {
     switch (obStatus) {
       case 'completed':
-        return 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30';
+        return 'text-emerald-700 bg-emerald-50 border border-emerald-100';
       case 'ready_for_review':
-        return 'text-amber-400 bg-amber-500/10 border-amber-500/30';
+        return 'text-amber-700 bg-amber-50 border border-amber-100';
       case 'in_progress':
-        return 'text-indigo-400 bg-indigo-500/10 border-indigo-500/30';
+        return 'text-[var(--color-platform-dark)] bg-slate-100 border border-slate-200';
       case 'not_started':
       default:
-        return 'text-slate-400 bg-slate-800 border-slate-700';
+        return 'text-slate-500 bg-slate-50 border border-slate-200';
     }
   };
 
@@ -232,44 +233,44 @@ export const PlatformOrganisationsPage: React.FC = () => {
     const s = status || 'active';
     switch (s) {
       case 'active':
-        return 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30';
+        return 'text-emerald-700 bg-emerald-50 border border-emerald-100';
       case 'trial':
-        return 'text-sky-400 bg-sky-500/10 border-sky-500/30';
+        return 'text-indigo-700 bg-indigo-50 border border-indigo-100';
       case 'provisioning':
-        return 'text-purple-400 bg-purple-500/10 border-purple-500/30';
+        return 'text-purple-700 bg-purple-50 border border-purple-100';
       case 'restricted':
-        return 'text-amber-400 bg-amber-500/10 border-amber-500/30';
+        return 'text-amber-700 bg-amber-50 border border-amber-100';
       case 'suspended':
-        return 'text-rose-400 bg-rose-500/10 border-rose-500/30';
+        return 'text-rose-700 bg-rose-50 border border-rose-100';
       case 'cancelled':
-        return 'text-slate-400 bg-slate-700/50 border-slate-600';
+        return 'text-slate-600 bg-slate-100 border border-slate-200';
       case 'archived':
-        return 'text-slate-500 bg-slate-800 border-slate-700';
+        return 'text-slate-500 bg-slate-50 border border-slate-200';
       default:
-        return 'text-slate-400 bg-slate-800 border-slate-700';
+        return 'text-slate-500 bg-slate-50 border border-slate-200';
     }
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
+    <div className="space-y-8 max-w-7xl mx-auto pb-12 animate-in fade-in duration-500">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-2">
         <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
-            <Building2 className="w-6 h-6 text-indigo-400" />
+          <h1 className="text-3xl font-medium text-slate-900 tracking-tight flex items-center gap-3">
+            <Building2 className="w-6 h-6 text-[var(--color-platform-accent)]" />
             Organisation Directory
           </h1>
-          <p className="text-sm text-slate-400 mt-1">
-            Directory of all customer organisations and SaaS tenant lifecycle management.
+          <p className="text-sm text-slate-500 mt-2">
+            Manage all tenant lifecycle, provisioning, and customer activation.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={handleRefresh}
             disabled={loading}
-            className="p-2 text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg transition-colors"
+            className="p-2 text-slate-400 hover:text-slate-900 bg-white hover:bg-slate-50 border border-slate-200 rounded-full transition-colors shadow-sm"
             title="Refresh directory"
             aria-label="Refresh directory"
           >
@@ -278,167 +279,176 @@ export const PlatformOrganisationsPage: React.FC = () => {
           <button
             type="button"
             onClick={handleOpenModal}
-            className="inline-flex items-center gap-2 px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-lg shadow-sm transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-[var(--color-platform-dark)] hover:bg-slate-800 text-white text-xs font-semibold rounded-full shadow-sm transition-all hover:scale-105"
           >
             <Plus className="w-4 h-4" />
-            Create Organisation
+            Provision Tenant
           </button>
         </div>
       </div>
 
       {error && (
-        <div className="p-4 bg-red-900/30 border border-red-700/50 rounded-xl text-red-200 text-sm flex items-center gap-3">
-          <AlertTriangle className="w-5 h-5 text-red-400 shrink-0" />
+        <div className="p-4 bg-rose-50 border border-rose-200 rounded-xl text-rose-600 text-sm flex items-center gap-3">
+          <AlertTriangle className="w-5 h-5 text-rose-500 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
-      {/* Pilot KPI Banner */}
-      <PilotKpiBanner
-        kpis={pilotKpis}
-        loading={loading}
-        onFilterNeedsAttention={() => setQuickFilter('attention')}
-        onFilterFounding={() => setQuickFilter('founding')}
-      />
-
-      {/* First 10 Founding Partner Tracker */}
-      <FoundingPartnerTrackerCard organisations={organisations} />
-
-      {/* Quick Filter Bar */}
-      <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={() => setQuickFilter('all')}
-          className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
-            quickFilter === 'all'
-              ? 'bg-indigo-600 text-white'
-              : 'bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700'
-          }`}
-        >
-          All Organisations ({organisations.length})
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setQuickFilter('founding')}
-          className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 ${
-            quickFilter === 'founding'
-              ? 'bg-amber-600 text-white'
-              : 'bg-slate-800 text-amber-400 hover:bg-slate-700 border border-slate-700'
-          }`}
-        >
-          <Sparkles className="w-3.5 h-3.5" />
-          Founding Partners ({organisations.filter((o) => o.isFoundingPartner).length})
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setQuickFilter('attention')}
-          className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 ${
-            quickFilter === 'attention'
-              ? 'bg-rose-600 text-white'
-              : 'bg-slate-800 text-rose-400 hover:bg-slate-700 border border-slate-700'
-          }`}
-        >
-          <AlertTriangle className="w-3.5 h-3.5" />
-          Needs Attention ({attentionMap.size})
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setQuickFilter('trials')}
-          className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
-            quickFilter === 'trials'
-              ? 'bg-indigo-600 text-white'
-              : 'bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700'
-          }`}
-        >
-          Active Trials ({organisations.filter((o) => o.tenantStatus === 'trial').length})
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setQuickFilter('converted')}
-          className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
-            quickFilter === 'converted'
-              ? 'bg-emerald-600 text-white'
-              : 'bg-slate-800 text-emerald-400 hover:bg-slate-700 border border-slate-700'
-          }`}
-        >
-          Converted Paid
-        </button>
+      {/* Pilot KPI Banner & Tracker */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <PilotKpiBanner
+          kpis={pilotKpis}
+          loading={loading}
+          onFilterNeedsAttention={() => setQuickFilter('attention')}
+          onFilterFounding={() => setQuickFilter('founding')}
+        />
+        <FoundingPartnerTrackerCard organisations={organisations} />
       </div>
 
-      {/* Filter & Search Bar */}
-      <div className="bg-slate-800/80 border border-slate-700/70 rounded-xl p-4 flex flex-col md:flex-row items-stretch md:items-center gap-3">
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by organisation name, ID, slug, or admin email..."
-            className="w-full pl-9 pr-4 py-2 bg-slate-900 border border-slate-700 rounded-lg text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-indigo-500"
-          />
+      {/* Main Content Area */}
+      <div className="bg-white rounded-[32px] border border-slate-100 shadow-sm overflow-hidden flex flex-col">
+        
+        {/* Filters Area */}
+        <div className="p-6 border-b border-slate-100 space-y-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setQuickFilter('all')}
+              className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
+                quickFilter === 'all'
+                  ? 'bg-[var(--color-platform-dark)] text-white shadow-sm'
+                  : 'bg-white text-slate-600 border border-slate-200 hover:text-slate-900 hover:border-slate-300'
+              }`}
+            >
+              All ({organisations.length})
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setQuickFilter('founding')}
+              className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-2 ${
+                quickFilter === 'founding'
+                  ? 'bg-amber-50 text-amber-900 border border-amber-200 shadow-sm'
+                  : 'bg-white text-slate-600 border border-slate-200 hover:text-amber-700 hover:border-amber-200'
+              }`}
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              Founding ({organisations.filter((o) => o.isFoundingPartner).length})
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setQuickFilter('attention')}
+              className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-2 ${
+                quickFilter === 'attention'
+                  ? 'bg-rose-50 text-rose-900 border border-rose-200 shadow-sm'
+                  : 'bg-white text-slate-600 border border-slate-200 hover:text-rose-700 hover:border-rose-200'
+              }`}
+            >
+              <AlertTriangle className="w-3.5 h-3.5" />
+              Attention ({attentionMap.size})
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setQuickFilter('trials')}
+              className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
+                quickFilter === 'trials'
+                  ? 'bg-indigo-50 text-indigo-900 border border-indigo-200 shadow-sm'
+                  : 'bg-white text-slate-600 border border-slate-200 hover:text-indigo-700 hover:border-indigo-200'
+              }`}
+            >
+              Trials ({organisations.filter((o) => o.tenantStatus === 'trial').length})
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setQuickFilter('converted')}
+              className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
+                quickFilter === 'converted'
+                  ? 'bg-emerald-50 text-emerald-900 border border-emerald-200 shadow-sm'
+                  : 'bg-white text-slate-600 border border-slate-200 hover:text-emerald-700 hover:border-emerald-200'
+              }`}
+            >
+              Converted Paid
+            </button>
+          </div>
+
+          <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
+            <div className="relative flex-1">
+              <Search className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search by organisation name, ID, slug, or admin email..."
+                className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-300 focus:ring-1 focus:ring-slate-200 transition-shadow"
+              />
+            </div>
+
+            <div className="flex items-center gap-2">
+              <div className="relative">
+                <select
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value as TenantStatus | 'all')}
+                  className="appearance-none pl-4 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700 focus:outline-none focus:border-slate-300 focus:ring-1 focus:ring-slate-200 font-medium"
+                >
+                  <option value="all">All Statuses</option>
+                  <option value="active">Active</option>
+                  <option value="trial">Trial</option>
+                  <option value="provisioning">Provisioning</option>
+                  <option value="restricted">Restricted</option>
+                  <option value="suspended">Suspended</option>
+                  <option value="cancelled">Cancelled</option>
+                  <option value="archived">Archived</option>
+                </select>
+                <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              </div>
+
+              <div className="relative">
+                <select
+                  value={typeFilter}
+                  onChange={(e) => setTypeFilter(e.target.value)}
+                  className="appearance-none pl-4 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700 focus:outline-none focus:border-slate-300 focus:ring-1 focus:ring-slate-200 font-medium"
+                >
+                  <option value="all">All Types</option>
+                  <option value="music">Music</option>
+                  <option value="dance">Dance</option>
+                  <option value="music_and_dance">Music & Dance</option>
+                  <option value="drama">Drama</option>
+                  <option value="performing_arts">Performing Arts</option>
+                </select>
+                <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              </div>
+            </div>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as TenantStatus | 'all')}
-            className="px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-sm text-slate-200 focus:outline-none focus:border-indigo-500"
-          >
-            <option value="all">All Tenant Statuses</option>
-            <option value="active">Active</option>
-            <option value="trial">Trial</option>
-            <option value="provisioning">Provisioning</option>
-            <option value="restricted">Restricted</option>
-            <option value="suspended">Suspended</option>
-            <option value="cancelled">Cancelled</option>
-            <option value="archived">Archived</option>
-          </select>
-
-          <select
-            value={typeFilter}
-            onChange={(e) => setTypeFilter(e.target.value)}
-            className="px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-sm text-slate-200 focus:outline-none focus:border-indigo-500"
-          >
-            <option value="all">All Types</option>
-            <option value="music">Music</option>
-            <option value="dance">Dance</option>
-            <option value="music_and_dance">Music & Dance</option>
-            <option value="drama">Drama</option>
-            <option value="performing_arts">Performing Arts</option>
-          </select>
-        </div>
-      </div>
-
-      {/* Directory Table */}
-      <div className="bg-slate-800/80 border border-slate-700/70 rounded-xl overflow-hidden shadow-sm">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+        {/* Directory Table */}
+        <div className="overflow-x-auto no-scrollbar">
+          <table className="w-full text-left border-collapse min-w-[800px]">
             <thead>
-              <tr className="bg-slate-900/60 border-b border-slate-700 text-slate-400 text-xs uppercase tracking-wider font-semibold">
-                <th className="py-3 px-4">Organisation</th>
-                <th className="py-3 px-4">Type</th>
-                <th className="py-3 px-4">Tenant Status</th>
-                <th className="py-3 px-4">Onboarding</th>
-                <th className="py-3 px-4">Assigned Plan</th>
-                <th className="py-3 px-4">Primary Admin</th>
-                <th className="py-3 px-4">Created</th>
-                <th className="py-3 px-4 text-right">Actions</th>
+              <tr className="bg-slate-50/50 border-b border-slate-100 text-slate-500 text-xs uppercase tracking-wider font-semibold">
+                <th className="py-4 px-6">Organisation</th>
+                <th className="py-4 px-4">Type</th>
+                <th className="py-4 px-4">Status</th>
+                <th className="py-4 px-4">Onboarding</th>
+                <th className="py-4 px-4">Plan</th>
+                <th className="py-4 px-4">Primary Admin</th>
+                <th className="py-4 px-4">Created</th>
+                <th className="py-4 px-6 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-700/50 text-sm">
+            <tbody className="divide-y divide-slate-50 text-sm">
               {loading ? (
                 <tr>
-                  <td colSpan={8} className="py-12 text-center text-xs text-slate-400">
+                  <td colSpan={8} className="py-16 text-center text-sm font-medium text-slate-400">
                     Loading organisations...
                   </td>
                 </tr>
               ) : filteredOrganisations.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-12 text-center text-xs text-slate-400">
+                  <td colSpan={8} className="py-16 text-center text-sm font-medium text-slate-400">
                     No organisations match your search or filters.
                   </td>
                 </tr>
@@ -448,59 +458,66 @@ export const PlatformOrganisationsPage: React.FC = () => {
                   const obStatus = onboardingMap.get(org.id) || (status === 'provisioning' ? 'in_progress' : 'completed');
                   const planLabel = org.assignedPlanId ? org.assignedPlanId.replace(/^plan_/, '') : 'legacy_full';
                   return (
-                    <tr key={org.id} className="hover:bg-slate-700/30 transition-colors">
-                      <td className="py-3.5 px-4">
-                        <div className="flex items-center gap-2">
-                          <span className="font-semibold text-white">{org.name}</span>
-                          {org.isFoundingPartner && (
-                            <span className="px-1.5 py-0.2 rounded text-[9px] font-bold uppercase bg-amber-500/10 text-amber-300 border border-amber-500/30 flex items-center gap-1">
-                              <Sparkles className="w-2.5 h-2.5 text-amber-400" />
-                              <span>#{org.foundingPartnerNumber || '01'} Founding</span>
-                            </span>
-                          )}
-                          {attentionMap.has(org.id) && (
-                            <span
-                              className="px-1.5 py-0.2 rounded text-[9px] font-bold uppercase bg-rose-500/10 text-rose-400 border border-rose-500/30 flex items-center gap-1"
-                              title={attentionMap.get(org.id)?.reason}
-                            >
-                              <AlertTriangle className="w-2.5 h-2.5 text-rose-400" />
-                              <span>Attention</span>
-                            </span>
-                          )}
-                        </div>
-                        <div className="text-xs text-slate-400 flex items-center gap-2 mt-0.5">
-                          <span className="font-mono text-[10px] text-slate-400">{org.id}</span>
-                          {org.slug && <span className="text-[10px] text-indigo-400 font-mono">/{org.slug}</span>}
+                    <tr key={org.id} className="hover:bg-slate-50/50 transition-colors group">
+                      <td className="py-4 px-6">
+                        <div className="flex items-center gap-3">
+                          <div className="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-slate-700 font-bold text-xs shrink-0 border border-slate-200">
+                            {org.name.substring(0, 2).toUpperCase()}
+                          </div>
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <span className="font-semibold text-slate-900 leading-tight">{org.name}</span>
+                              {org.isFoundingPartner && (
+                                <span className="px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase bg-amber-50 text-amber-700 border border-amber-100 flex items-center gap-1">
+                                  <Sparkles className="w-2.5 h-2.5 text-amber-500" />
+                                  <span>#{org.foundingPartnerNumber || '01'}</span>
+                                </span>
+                              )}
+                              {attentionMap.has(org.id) && (
+                                <span
+                                  className="px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase bg-rose-50 text-rose-600 border border-rose-100 flex items-center gap-1"
+                                  title={attentionMap.get(org.id)?.reason}
+                                >
+                                  <AlertTriangle className="w-2.5 h-2.5 text-rose-500" />
+                                  <span>Attention</span>
+                                </span>
+                              )}
+                            </div>
+                            <div className="text-xs text-slate-500 flex items-center gap-2 mt-1">
+                              <span className="font-mono text-[10px] text-slate-400">{org.id}</span>
+                              {org.slug && <span className="text-[10px] text-indigo-500 font-mono bg-indigo-50 px-1 rounded">/{org.slug}</span>}
+                            </div>
+                          </div>
                         </div>
                       </td>
-                      <td className="py-3.5 px-4 text-xs text-slate-300 capitalize">
+                      <td className="py-4 px-4 text-xs text-slate-600 capitalize font-medium">
                         {org.organisationType.replace(/_/g, ' ')}
                       </td>
-                      <td className="py-3.5 px-4">
-                        <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold border ${getStatusBadge(status)}`}>
-                          {status.toUpperCase()}
+                      <td className="py-4 px-4">
+                        <span className={`inline-flex px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${getStatusBadge(status)}`}>
+                          {status}
                         </span>
                       </td>
-                      <td className="py-3.5 px-4">
-                        <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold border ${getOnboardingBadge(obStatus)}`}>
-                          {obStatus.replace(/_/g, ' ').toUpperCase()}
+                      <td className="py-4 px-4">
+                        <span className={`inline-flex px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${getOnboardingBadge(obStatus)}`}>
+                          {obStatus.replace(/_/g, ' ')}
                         </span>
                       </td>
-                      <td className="py-3.5 px-4 text-xs">
-                        <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-indigo-300">
+                      <td className="py-4 px-4 text-xs">
+                        <span className="font-mono text-[10px] font-semibold uppercase px-2 py-1 rounded bg-slate-100 text-slate-600 border border-slate-200">
                           {planLabel}
                         </span>
                       </td>
-                      <td className="py-3.5 px-4 text-xs text-slate-300">
+                      <td className="py-4 px-4 text-xs font-medium text-slate-600">
                         {org.primaryAdminEmail || org.email || <span className="text-slate-400">—</span>}
                       </td>
-                      <td className="py-3.5 px-4 text-xs text-slate-400">
-                        {org.createdAt ? new Date(org.createdAt).toLocaleDateString() : '—'}
+                      <td className="py-4 px-4 text-xs font-medium text-slate-500">
+                        {org.createdAt ? new Date(org.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}
                       </td>
-                      <td className="py-3.5 px-4 text-right">
+                      <td className="py-4 px-6 text-right">
                         <Link
                           to={`/platform/organisations/${org.id}`}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-white text-xs font-medium rounded-lg transition-colors"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 bg-white border border-slate-200 hover:border-slate-300 text-slate-600 hover:text-slate-900 text-xs font-medium rounded-lg transition-colors shadow-sm"
                         >
                           <span>Manage</span>
                           <ArrowUpRight className="w-3 h-3" />
@@ -517,38 +534,41 @@ export const PlatformOrganisationsPage: React.FC = () => {
 
       {/* Create Organisation Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
-          <div className="bg-slate-800 border border-slate-700 rounded-xl max-w-lg w-full p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-700">
-              <div className="flex items-center gap-2 text-white font-bold">
-                <Sparkles className="w-5 h-5 text-indigo-400" />
-                <span>Provision New Tenant Organisation</span>
+        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white border border-slate-100 rounded-[32px] max-w-lg w-full p-8 shadow-xl space-y-6 animate-in zoom-in-95 duration-200">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center text-[var(--color-platform-dark)]">
+                  <Building2 className="w-5 h-5" />
+                </div>
+                <h2 className="text-xl font-bold text-slate-900 tracking-tight">Provision Tenant</h2>
               </div>
               <button
                 type="button"
                 onClick={handleCloseModal}
-                className="p-1 text-slate-400 hover:text-white rounded-lg hover:bg-slate-700"
+                className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-slate-900 bg-slate-50 hover:bg-slate-100 rounded-full transition-colors"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
             {formError && (
-              <div className="p-3 bg-red-900/40 border border-red-700 text-xs text-red-200 rounded-lg">
+              <div className="p-4 bg-rose-50 border border-rose-100 text-sm font-medium text-rose-600 rounded-2xl flex items-center gap-3">
+                <AlertTriangle className="w-5 h-5 text-rose-500 shrink-0" />
                 {formError}
               </div>
             )}
 
             {duplicateWarning && (
-              <div className="p-3 bg-amber-900/40 border border-amber-700 text-xs text-amber-200 rounded-lg flex items-start gap-2">
-                <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+              <div className="p-4 bg-amber-50 border border-amber-100 text-sm font-medium text-amber-700 rounded-2xl flex items-start gap-3">
+                <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
                 <span>{duplicateWarning}</span>
               </div>
             )}
 
-            <form onSubmit={handleCreateSubmit} className="space-y-4">
+            <form onSubmit={handleCreateSubmit} className="space-y-5">
               <div>
-                <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
                   Organisation Name *
                 </label>
                 <input
@@ -560,18 +580,18 @@ export const PlatformOrganisationsPage: React.FC = () => {
                     setDuplicateWarning(null);
                   }}
                   placeholder="e.g. Cape Town Performing Arts Academy"
-                  className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-indigo-500"
+                  className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-300 focus:bg-white transition-colors"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
                   Organisation Type
                 </label>
                 <select
                   value={formData.organisationType}
                   onChange={(e) => setFormData({ ...formData, organisationType: e.target.value })}
-                  className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-indigo-500"
+                  className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:border-slate-300 focus:bg-white transition-colors appearance-none"
                 >
                   <option value="music_and_dance">Music & Dance</option>
                   <option value="music">Music</option>
@@ -581,9 +601,9 @@ export const PlatformOrganisationsPage: React.FC = () => {
                 </select>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
                     Primary Admin Email *
                   </label>
                   <input
@@ -592,12 +612,12 @@ export const PlatformOrganisationsPage: React.FC = () => {
                     value={formData.primaryAdminEmail}
                     onChange={(e) => setFormData({ ...formData, primaryAdminEmail: e.target.value })}
                     placeholder="admin@school.example.com"
-                    className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-indigo-500"
+                    className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-300 focus:bg-white transition-colors"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
                     Primary Admin Name
                   </label>
                   <input
@@ -605,20 +625,20 @@ export const PlatformOrganisationsPage: React.FC = () => {
                     value={formData.primaryAdminName}
                     onChange={(e) => setFormData({ ...formData, primaryAdminName: e.target.value })}
                     placeholder="e.g. Principal Jane Doe"
-                    className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-indigo-500"
+                    className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-300 focus:bg-white transition-colors"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
                     Subscription Plan *
                   </label>
                   <select
                     value={formData.planId}
                     onChange={(e) => setFormData({ ...formData, planId: e.target.value })}
-                    className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-indigo-500"
+                    className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:border-slate-300 focus:bg-white transition-colors appearance-none"
                   >
                     {plans.map((p) => (
                       <option key={p.id} value={p.id}>
@@ -629,13 +649,13 @@ export const PlatformOrganisationsPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
                     Provisioning Mode
                   </label>
                   <select
                     value={formData.provisioningMode}
                     onChange={(e) => setFormData({ ...formData, provisioningMode: e.target.value as ProvisioningMode })}
-                    className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-indigo-500"
+                    className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:border-slate-300 focus:bg-white transition-colors appearance-none"
                   >
                     <option value="trial">14-Day Commercial Trial</option>
                     <option value="manual_active">Manual Contract (Active)</option>
@@ -644,15 +664,15 @@ export const PlatformOrganisationsPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
                     Organisation Template
                   </label>
                   <select
                     value={formData.organisationTemplate}
                     onChange={(e) => setFormData({ ...formData, organisationTemplate: e.target.value })}
-                    className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-indigo-500"
+                    className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:border-slate-300 focus:bg-white transition-colors appearance-none"
                   >
                     <option value="">None (Generic)</option>
                     {templates.map((t) => (
@@ -664,13 +684,13 @@ export const PlatformOrganisationsPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
                     Currency & Country
                   </label>
                   <select
                     value={formData.currency}
                     onChange={(e) => setFormData({ ...formData, currency: e.target.value })}
-                    className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-indigo-500"
+                    className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:border-slate-300 focus:bg-white transition-colors appearance-none"
                   >
                     <option value="ZAR">ZAR (South Africa)</option>
                     <option value="USD">USD (United States)</option>
@@ -679,18 +699,18 @@ export const PlatformOrganisationsPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-slate-700 flex justify-end gap-2">
+              <div className="pt-6 flex justify-end gap-3">
                 <button
                   type="button"
                   onClick={handleCloseModal}
-                  className="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-xs font-medium text-slate-200 rounded-lg transition-colors"
+                  className="px-6 py-3 bg-slate-50 hover:bg-slate-100 text-sm font-semibold text-slate-600 rounded-full transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={formSubmitting}
-                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white rounded-lg transition-colors shadow-sm"
+                  className="px-6 py-3 bg-[var(--color-platform-dark)] hover:bg-slate-800 text-sm font-semibold text-white rounded-full transition-colors shadow-sm"
                 >
                   {formSubmitting ? 'Provisioning...' : 'Provision Tenant'}
                 </button>

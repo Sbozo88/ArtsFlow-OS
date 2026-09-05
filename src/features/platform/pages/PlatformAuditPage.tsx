@@ -67,15 +67,15 @@ export const PlatformAuditPage: React.FC = () => {
   }, [logs, search, actionFilter]);
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
+    <div className="space-y-8 animate-in fade-in duration-500 max-w-7xl mx-auto pb-12">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
-            <ShieldCheck className="w-6 h-6 text-indigo-400" />
+          <h1 className="text-3xl font-light text-slate-900 tracking-tight flex items-center gap-3">
+            <ShieldCheck className="w-8 h-8 text-yellow-500" />
             Platform Audit Trail
           </h1>
-          <p className="text-sm text-slate-400 mt-1">
+          <p className="text-slate-500 mt-2 font-light text-lg">
             Immutable log of all Super Admin platform actions, tenant lifecycle mutations, and security events.
           </p>
         </div>
@@ -84,38 +84,38 @@ export const PlatformAuditPage: React.FC = () => {
           type="button"
           onClick={handleRefresh}
           disabled={loading}
-          className="p-2 text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg transition-colors self-start sm:self-auto"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium bg-white hover:bg-slate-50 text-slate-700 transition-colors border border-slate-200 shadow-sm disabled:opacity-50"
           title="Refresh audit logs"
-          aria-label="Refresh audit logs"
         >
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+          Refresh
         </button>
       </div>
 
       {error && (
-        <div className="p-4 bg-red-900/30 border border-red-700/50 rounded-xl text-red-200 text-sm flex items-center gap-3">
-          <AlertTriangle className="w-5 h-5 text-red-400 shrink-0" />
+        <div className="p-4 rounded-2xl bg-red-50 border border-red-100 text-red-600 text-sm flex items-center gap-3">
+          <AlertTriangle className="w-5 h-5 flex-shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
       {/* Filter / Search */}
-      <div className="bg-slate-800/80 border border-slate-700/70 rounded-xl p-4 flex flex-col md:flex-row items-stretch md:items-center gap-3">
+      <div className="bg-white border border-slate-100 shadow-sm rounded-[2rem] p-4 flex flex-col md:flex-row items-stretch md:items-center gap-4">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search className="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by action, actor, tenant ID..."
-            className="w-full pl-9 pr-4 py-2 bg-slate-900 border border-slate-700 rounded-lg text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-indigo-500"
+            className="w-full pl-11 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-full text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-yellow-500 focus:ring-2 focus:ring-yellow-500/20 transition-all"
           />
         </div>
 
         <select
           value={actionFilter}
           onChange={(e) => setActionFilter(e.target.value)}
-          className="px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-sm text-slate-200 focus:outline-none focus:border-indigo-500"
+          className="px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-full text-sm text-slate-700 focus:outline-none focus:border-yellow-500 transition-all appearance-none pr-8 cursor-pointer"
         >
           <option value="all">All Actions</option>
           <option value="PLATFORM_CREATE_ORGANISATION">Create Organisation</option>
@@ -129,28 +129,29 @@ export const PlatformAuditPage: React.FC = () => {
       </div>
 
       {/* Audit Table */}
-      <div className="bg-slate-800/80 border border-slate-700/70 rounded-xl overflow-hidden shadow-sm">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="bg-slate-900/60 border-b border-slate-700 text-slate-400 text-xs uppercase tracking-wider font-semibold">
-                <th className="py-3 px-4">Timestamp</th>
-                <th className="py-3 px-4">Action</th>
-                <th className="py-3 px-4">Tenant / Target</th>
-                <th className="py-3 px-4">Actor</th>
-                <th className="py-3 px-4">Details / Reason</th>
+      <div className="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden flex flex-col min-h-[500px]">
+        <div className="overflow-x-auto flex-1">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-slate-50/50 border-b border-slate-100 text-slate-500 font-medium">
+              <tr>
+                <th className="py-4 px-6">Timestamp</th>
+                <th className="py-4 px-4">Action</th>
+                <th className="py-4 px-4">Tenant / Target</th>
+                <th className="py-4 px-4">Actor</th>
+                <th className="py-4 px-6">Details / Reason</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-700/50 text-sm">
+            <tbody className="divide-y divide-slate-50 text-slate-700">
               {loading ? (
                 <tr>
-                  <td colSpan={5} className="py-12 text-center text-xs text-slate-400">
+                  <td colSpan={5} className="py-16 text-center text-slate-500">
+                    <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-3 text-slate-300" />
                     Loading audit trail...
                   </td>
                 </tr>
               ) : filteredLogs.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="py-12 text-center text-xs text-slate-400">
+                  <td colSpan={5} className="py-16 text-center text-slate-500">
                     No platform audit records found.
                   </td>
                 </tr>
@@ -160,30 +161,30 @@ export const PlatformAuditPage: React.FC = () => {
                   const reason = log.reason || (afterData.reason as string);
 
                   return (
-                    <tr key={log.id} className="hover:bg-slate-700/30 transition-colors">
-                      <td className="py-3 px-4 text-xs text-slate-400 whitespace-nowrap">
+                    <tr key={log.id} className="hover:bg-slate-50 transition-colors">
+                      <td className="py-4 px-6 text-slate-500 whitespace-nowrap">
                         {new Date(log.timestamp).toLocaleString()}
                       </td>
 
-                      <td className="py-3 px-4">
-                        <span className="font-mono text-xs text-indigo-400 font-semibold bg-indigo-500/10 px-2 py-0.5 rounded border border-indigo-500/20">
+                      <td className="py-4 px-4">
+                        <span className="font-mono text-[11px] text-slate-700 font-medium bg-slate-100 px-2.5 py-1 rounded-md">
                           {log.action}
                         </span>
                       </td>
 
-                      <td className="py-3 px-4 text-xs font-mono text-slate-300">
+                      <td className="py-4 px-4 font-mono text-slate-600">
                         {log.organisationId || log.entityId}
                       </td>
 
-                      <td className="py-3 px-4 text-xs font-mono text-slate-400">
+                      <td className="py-4 px-4 font-mono text-slate-600">
                         {log.actorId}
                       </td>
 
-                      <td className="py-3 px-4 text-xs text-slate-300">
+                      <td className="py-4 px-6 text-slate-600">
                         {reason ? (
-                          <span className="text-amber-300 italic">{reason}</span>
+                          <span className="text-yellow-600 italic">{reason}</span>
                         ) : (
-                          <span className="text-slate-500 font-mono text-[11px]">
+                          <span className="text-slate-400 font-mono text-[11px] block truncate max-w-sm">
                             {log.before && log.after ? `${JSON.stringify(log.before)} → ${JSON.stringify(log.after)}` : 'System state mutation'}
                           </span>
                         )}

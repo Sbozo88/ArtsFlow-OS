@@ -197,7 +197,7 @@ service cloud.firestore {
 
     match /users/{userId} {
       allow get: if signedIn() && request.auth.uid == userId;
-      allow list: if isAdmin();
+      allow list: if isAdmin() || isPlatformAdmin();
       allow create: if signedIn()
         && request.auth.uid == userId
         && request.resource.data.keys().hasOnly([

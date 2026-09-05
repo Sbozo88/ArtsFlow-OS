@@ -24,8 +24,6 @@ import { SelfServiceSignupPage } from './features/auth/SelfServiceSignupPage';
 import { VerifyEmailPage } from './features/auth/VerifyEmailPage';
 import { TermsPage } from './features/legal/TermsPage';
 import { PrivacyPage } from './features/legal/PrivacyPage';
-import { useAuth } from './contexts/AuthContext';
-import { useActiveOrganisation } from './contexts/ActiveOrganisationContext';
 
 // Core layout shells
 import { PlatformLayout } from './components/layout/PlatformLayout';
@@ -185,44 +183,7 @@ const PageFallback = () => (
   </div>
 );
 
-function LandingOrDashboardGate() {
-  const { user, authUser, loading } = useAuth();
-  const { activeOrganisationId: organisationId, isResolvingOrganisation } = useActiveOrganisation();
-
-  if (loading || isResolvingOrganisation) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-white" role="status" aria-live="polite">
-        <LoadingState message="Loading ArtsFlow OS…" size="md" />
-      </div>
-    );
-  }
-
-  if (!user) {
-    return <LandingPage />;
-  }
-
-  if (authUser?.accountStatus === 'disabled') {
-    return <Navigate to="/access-disabled" replace />;
-  }
-
-  if (authUser?.platformRole === 'super_admin') {
-    return <Navigate to="/platform" replace />;
-  }
-
-  if (authUser?.role === 'guardian') {
-    return <Navigate to="/portal" replace />;
-  }
-
-  if (authUser?.role === 'learner') {
-    return <Navigate to="/learner-portal" replace />;
-  }
-
-  if (!organisationId) {
-    return <Navigate to="/onboarding" replace />;
-  }
-
-  return <Navigate to="/dashboard" replace />;
-}
+// ... removed LandingOrDashboardGate
 
 function App() {
   return (
@@ -234,7 +195,7 @@ function App() {
               <Suspense fallback={<PageFallback />}>
                 <Routes>
                   {/* Public Marketing & Acquisition Routes */}
-                  <Route path="/" element={<LandingOrDashboardGate />} />
+                  <Route path="/" element={<LandingPage />} />
                   <Route path="/pricing" element={<PricingPage />} />
                   <Route path="/start-trial" element={<SelfServiceSignupPage />} />
                   <Route path="/signup" element={<SelfServiceSignupPage />} />
