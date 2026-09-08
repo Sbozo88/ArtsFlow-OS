@@ -1,6 +1,10 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
 import { Button } from '../ui/Button';
+import { buildModuleRecoveryUrl, isStaleBundleError } from '../../lib/moduleLoadRecovery';
+
+const MODULE_RECOVERY_KEY = 'artsflow:last-module-recovery';
+const MODULE_RECOVERY_COOLDOWN_MS = 30_000;
 
 interface Props {
   children: ReactNode;
@@ -26,14 +30,24 @@ export class ErrorBoundary extends Component<Props, State> {
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     this.setState({ errorInfo });
-    // Safe centralized error logging
-    if (import.meta.env.DEV) {
-      console.error('[ErrorBoundary caught error]:', error, errorInfo);
+
+    // A tab left open across a Firebase release can still reference lazy chunks
+    // from the previous build. Recover once with a cache-busting navigation.
+    if (isStaleBundleError(error)) {
+      const lastRecovery = Number(window.sessionStorage.getItem(MODULE_RECOVERY_KEY) || 0);
+      if (Date.now() - lastRecovery > MODULE_RECOVERY_COOLDOWN_MS) {
+        window.sessionStorage.setItem(MODULE_RECOVERY_KEY, String(Date.now()));
+        window.location.replace(buildModuleRecoveryUrl(window.location.href));
+        return;
+      }
     }
+
+    // Keep the actual exception visible in browser diagnostics in every build.
+    console.error('[ArtsFlow render error]', error, errorInfo);
   }
 
-  private handleReset = () => {
-    this.setState({ hasError: false, error: null, errorInfo: null });
+  private handleReload = () => {
+    window.location.replace(buildModuleRecoveryUrl(window.location.href));
   };
 
   public render() {
@@ -64,11 +78,11 @@ export class ErrorBoundary extends Component<Props, State> {
             <Button
               variant="secondary"
               size="sm"
-              onClick={this.handleReset}
+              onClick={this.handleReload}
               className="flex items-center gap-1.5"
             >
               <RefreshCw className="w-4 h-4" />
-              <span>Try Again</span>
+              <span>Reload Latest Version</span>
             </Button>
 
             <Button
@@ -81,6 +95,10 @@ export class ErrorBoundary extends Component<Props, State> {
               <span>Return to Dashboard</span>
             </Button>
           </div>
+
+          <p className="mt-4 text-xs text-slate-400">
+            Error reference: {isStaleBundleError(this.state.error) ? 'MODULE_LOAD' : 'RENDER_ERROR'}
+          </p>
 
           {import.meta.env.DEV && this.state.error && (
             <details className="mt-8 text-left max-w-xl w-full p-4 rounded-lg bg-slate-100 border border-slate-200 text-xs text-slate-700 font-mono overflow-auto max-h-48">
