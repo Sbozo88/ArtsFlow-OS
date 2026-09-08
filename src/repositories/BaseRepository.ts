@@ -26,6 +26,10 @@ export class BaseRepository<T extends BaseRecord> {
     return collection(db, this.collectionName);
   }
 
+  protected decodeRecord(data: DocumentData): T {
+    return data as T;
+  }
+
   async create(orgId: string, actorId: string, data: Omit<T, keyof BaseRecord>): Promise<T> {
     const docRef = doc(this.getCollection());
     const now = new Date().toISOString();
@@ -73,7 +77,7 @@ export class BaseRepository<T extends BaseRecord> {
     
     if (!snap.exists()) return null;
     
-    const data = snap.data() as T;
+    const data = this.decodeRecord(snap.data());
     if (data.organisationId !== orgId) return null; // Enforce org scope
     
     return data;
@@ -90,11 +94,11 @@ export class BaseRepository<T extends BaseRecord> {
 
       const snapshot = await getDocs(q);
       return snapshot.docs
-        .map((doc: DocumentData) => doc.data() as T)
+        .map((doc: DocumentData) => this.decodeRecord(doc.data()))
         .filter((item: T) => item.status !== 'deleted');
     } catch (err: unknown) {
       const firebaseErr = err as { code?: string; message?: string };
-      if (firebaseErr?.code === 'failed-precondition' && firebaseErr?.message?.includes('index')) {
+      if (additionalConstraints.length === 0 && firebaseErr?.code === 'failed-precondition' && firebaseErr?.message?.includes('index')) {
         console.warn(`[BaseRepository] Index required or building for ${this.collectionName}, using resilient fallback.`);
         const fallbackQ = query(
           this.getCollection(),
@@ -103,7 +107,7 @@ export class BaseRepository<T extends BaseRecord> {
         );
         const snapshot = await getDocs(fallbackQ);
         return snapshot.docs
-          .map((doc: DocumentData) => doc.data() as T)
+          .map((doc: DocumentData) => this.decodeRecord(doc.data()))
           .filter((item: T) => item.status !== 'deleted');
       }
       throw err;
