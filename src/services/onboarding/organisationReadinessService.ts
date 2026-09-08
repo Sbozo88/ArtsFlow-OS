@@ -48,11 +48,10 @@ export class OrganisationReadinessService {
       const memQ = query(
         collection(db, 'organisationMemberships'),
         where('organisationId', '==', organisationId),
-        where('role', '==', 'organisation_admin'),
-        where('status', '!=', 'deleted')
+        where('role', '==', 'organisation_admin')
       );
       const memSnap = await getDocs(memQ);
-      hasAdmin = !memSnap.empty;
+      hasAdmin = memSnap.docs.some(d => d.data().status !== 'deleted');
     } catch {
       hasAdmin = Boolean(org?.primaryAdminEmail);
     }
@@ -82,11 +81,10 @@ export class OrganisationReadinessService {
     try {
       const progQ = query(
         collection(db, 'programmes'),
-        where('organisationId', '==', organisationId),
-        where('status', '!=', 'deleted')
+        where('organisationId', '==', organisationId)
       );
       const progSnap = await getDocs(progQ);
-      programmeCount = progSnap.size;
+      programmeCount = progSnap.docs.filter(d => d.data().status !== 'deleted').length;
     } catch {
       programmeCount = 0;
     }
@@ -104,10 +102,12 @@ export class OrganisationReadinessService {
     let groupCount: number;
     try {
       const [progGroupsSnap, groupsSnap] = await Promise.all([
-        getDocs(query(collection(db, 'programmeGroups'), where('organisationId', '==', organisationId), where('status', '!=', 'deleted'))).catch(() => null),
-        getDocs(query(collection(db, 'groups'), where('organisationId', '==', organisationId), where('status', '!=', 'deleted'))).catch(() => null)
+        getDocs(query(collection(db, 'programmeGroups'), where('organisationId', '==', organisationId))).catch(() => null),
+        getDocs(query(collection(db, 'groups'), where('organisationId', '==', organisationId))).catch(() => null)
       ]);
-      groupCount = (progGroupsSnap?.size || 0) + (groupsSnap?.size || 0);
+      const pgCount = progGroupsSnap ? progGroupsSnap.docs.filter(d => d.data().status !== 'deleted').length : 0;
+      const gCount = groupsSnap ? groupsSnap.docs.filter(d => d.data().status !== 'deleted').length : 0;
+      groupCount = pgCount + gCount;
     } catch {
       groupCount = 0;
     }

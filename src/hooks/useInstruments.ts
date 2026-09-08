@@ -17,12 +17,13 @@ export const useInstruments = () => {
 
     const q = query(
       instrumentRepository.getCollection(),
-      where('organisationId', '==', organisationId),
-      where('status', '!=', 'deleted')
+      where('organisationId', '==', organisationId)
     );
 
     const unsubscribe = onSnapshot(q, (snapshot) => {
-      const data = snapshot.docs.map(doc => doc.data() as Instrument);
+      const data = snapshot.docs
+        .map(doc => doc.data() as Instrument)
+        .filter(d => d.status !== 'deleted');
       setInstruments(data);
       setLoading(false);
     }, (err) => {

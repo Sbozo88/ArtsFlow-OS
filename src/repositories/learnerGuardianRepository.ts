@@ -11,22 +11,24 @@ class LearnerGuardianRepository extends BaseRepository<LearnerGuardian> {
     const q = query(
       this.getCollection(),
       where('organisationId', '==', orgId),
-      where('learnerId', '==', learnerId),
-      where('status', '!=', 'deleted')
+      where('learnerId', '==', learnerId)
     );
     const snap = await getDocs(q);
-    return snap.docs.map(doc => doc.data() as LearnerGuardian);
+    return snap.docs
+      .map(doc => doc.data() as LearnerGuardian)
+      .filter(doc => doc.status !== 'deleted');
   }
 
   async getLearnersForGuardian(orgId: string, guardianId: string): Promise<LearnerGuardian[]> {
     const q = query(
       this.getCollection(),
       where('organisationId', '==', orgId),
-      where('guardianId', '==', guardianId),
-      where('status', '!=', 'deleted')
+      where('guardianId', '==', guardianId)
     );
     const snap = await getDocs(q);
-    return snap.docs.map(doc => doc.data() as LearnerGuardian);
+    return snap.docs
+      .map(doc => doc.data() as LearnerGuardian)
+      .filter(doc => doc.status !== 'deleted');
   }
 }
 

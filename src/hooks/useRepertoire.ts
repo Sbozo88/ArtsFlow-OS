@@ -17,12 +17,13 @@ export const useRepertoire = () => {
 
     const q = query(
       repertoireRepository.getCollection(),
-      where('organisationId', '==', organisationId),
-      where('status', '!=', 'deleted')
+      where('organisationId', '==', organisationId)
     );
 
     const unsubscribe = onSnapshot(q, (snapshot) => {
-      const data = snapshot.docs.map(doc => doc.data() as Repertoire);
+      const data = snapshot.docs
+        .map(doc => doc.data() as Repertoire)
+        .filter(d => d.status !== 'deleted');
       setRepertoire(data);
       setLoading(false);
     }, (err) => {

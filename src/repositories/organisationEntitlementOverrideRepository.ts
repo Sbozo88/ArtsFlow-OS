@@ -28,11 +28,12 @@ export class OrganisationEntitlementOverrideRepository {
   async getByOrganisation(organisationId: string): Promise<OrganisationEntitlementOverride[]> {
     const q = query(
       this.getCollection(),
-      where('organisationId', '==', organisationId),
-      where('status', '!=', 'deleted')
+      where('organisationId', '==', organisationId)
     );
     const snap = await getDocs(q);
-    return snap.docs.map((d) => d.data() as OrganisationEntitlementOverride);
+    return snap.docs
+      .map((d) => d.data() as OrganisationEntitlementOverride)
+      .filter((d) => d.status !== 'deleted');
   }
 
   async getActiveByOrganisation(organisationId: string): Promise<OrganisationEntitlementOverride[]> {

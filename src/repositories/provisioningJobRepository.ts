@@ -29,23 +29,27 @@ export class ProvisioningJobRepository {
   async getByRequestId(requestId: string): Promise<ProvisioningJob | null> {
     const q = query(
       this.getCollection(),
-      where('requestId', '==', requestId),
-      where('status', '!=', 'deleted')
+      where('requestId', '==', requestId)
     );
     const snap = await getDocs(q);
-    if (snap.empty) return null;
-    return snap.docs[0].data() as ProvisioningJob;
+    const docs = snap.docs
+      .map(d => d.data() as ProvisioningJob)
+      .filter(j => j.status !== 'deleted');
+    if (docs.length === 0) return null;
+    return docs[0];
   }
 
   async getByOrganisationId(organisationId: string): Promise<ProvisioningJob | null> {
     const q = query(
       this.getCollection(),
-      where('organisationId', '==', organisationId),
-      where('status', '!=', 'deleted')
+      where('organisationId', '==', organisationId)
     );
     const snap = await getDocs(q);
-    if (snap.empty) return null;
-    return snap.docs[0].data() as ProvisioningJob;
+    const docs = snap.docs
+      .map(d => d.data() as ProvisioningJob)
+      .filter(j => j.status !== 'deleted');
+    if (docs.length === 0) return null;
+    return docs[0];
   }
 
   async getAll(): Promise<ProvisioningJob[]> {

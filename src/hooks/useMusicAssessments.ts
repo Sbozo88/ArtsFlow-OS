@@ -17,12 +17,13 @@ export const useMusicAssessments = () => {
 
     const q = query(
       musicAssessmentRepository.getCollection(),
-      where('organisationId', '==', organisationId),
-      where('status', '!=', 'deleted')
+      where('organisationId', '==', organisationId)
     );
 
     const unsubscribe = onSnapshot(q, (snapshot) => {
-      const data = snapshot.docs.map(doc => doc.data() as MusicAssessment);
+      const data = snapshot.docs
+        .map(doc => doc.data() as MusicAssessment)
+        .filter(d => d.status !== 'deleted');
       setAssessments(data);
       setLoading(false);
     }, (err) => {

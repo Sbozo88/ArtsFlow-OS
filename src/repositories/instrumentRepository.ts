@@ -11,12 +11,14 @@ class InstrumentRepository extends BaseRepository<Instrument> {
     const q = query(
       this.getCollection(),
       where('organisationId', '==', orgId),
-      where('assetNumber', '==', assetNumber),
-      where('status', '!=', 'deleted')
+      where('assetNumber', '==', assetNumber)
     );
     const snap = await getDocs(q);
-    if (snap.empty) return null;
-    return snap.docs[0].data() as Instrument;
+    const docs = snap.docs
+      .map(doc => doc.data() as Instrument)
+      .filter(doc => doc.status !== 'deleted');
+    if (docs.length === 0) return null;
+    return docs[0];
   }
 }
 

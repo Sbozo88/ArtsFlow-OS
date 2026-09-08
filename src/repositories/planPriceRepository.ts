@@ -35,11 +35,12 @@ export class PlanPriceRepository {
   async getByPlanId(planId: string): Promise<PlanPrice[]> {
     const q = query(
       this.getCollection(),
-      where('planId', '==', planId),
-      where('status', '!=', 'deleted')
+      where('planId', '==', planId)
     );
     const snap = await getDocs(q);
-    return snap.docs.map((d) => d.data() as PlanPrice);
+    return snap.docs
+      .map((d) => d.data() as PlanPrice)
+      .filter((p) => p.status !== 'deleted');
   }
 
   async getPrice(
@@ -51,13 +52,14 @@ export class PlanPriceRepository {
       this.getCollection(),
       where('planId', '==', planId),
       where('currency', '==', currency.toUpperCase()),
-      where('billingInterval', '==', billingInterval),
-      where('priceStatus', '==', 'active'),
-      where('status', '!=', 'deleted')
+      where('billingInterval', '==', billingInterval)
     );
     const snap = await getDocs(q);
-    if (snap.empty) return null;
-    return snap.docs[0].data() as PlanPrice;
+    const docs = snap.docs
+      .map(d => d.data() as PlanPrice)
+      .filter(p => p.status !== 'deleted' && p.priceStatus === 'active');
+    if (docs.length === 0) return null;
+    return docs[0];
   }
 
   async save(price: PlanPrice): Promise<void> {

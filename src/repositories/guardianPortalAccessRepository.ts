@@ -14,12 +14,14 @@ export class GuardianPortalAccessRepository extends BaseRepository<GuardianPorta
     const q = query(
       this.getCollection(),
       where('organisationId', '==', organisationId),
-      where('userId', '==', userId),
-      where('status', '!=', 'deleted')
+      where('userId', '==', userId)
     );
     const snap = await getDocs(q);
-    if (snap.empty) return null;
-    return snap.docs[0].data() as GuardianPortalAccess;
+    const docs = snap.docs
+      .map(d => d.data() as GuardianPortalAccess)
+      .filter(a => a.status !== 'deleted');
+    if (docs.length === 0) return null;
+    return docs[0];
   }
 
   /**
@@ -28,11 +30,12 @@ export class GuardianPortalAccessRepository extends BaseRepository<GuardianPorta
   async findByUserId(userId: string): Promise<GuardianPortalAccess[]> {
     const q = query(
       this.getCollection(),
-      where('userId', '==', userId),
-      where('status', '!=', 'deleted')
+      where('userId', '==', userId)
     );
     const snap = await getDocs(q);
-    return snap.docs.map(d => d.data() as GuardianPortalAccess);
+    return snap.docs
+      .map(d => d.data() as GuardianPortalAccess)
+      .filter(a => a.status !== 'deleted');
   }
 
   /**
@@ -42,12 +45,14 @@ export class GuardianPortalAccessRepository extends BaseRepository<GuardianPorta
     const q = query(
       this.getCollection(),
       where('organisationId', '==', organisationId),
-      where('guardianId', '==', guardianId),
-      where('status', '!=', 'deleted')
+      where('guardianId', '==', guardianId)
     );
     const snap = await getDocs(q);
-    if (snap.empty) return null;
-    return snap.docs[0].data() as GuardianPortalAccess;
+    const docs = snap.docs
+      .map(d => d.data() as GuardianPortalAccess)
+      .filter(a => a.status !== 'deleted');
+    if (docs.length === 0) return null;
+    return docs[0];
   }
 
   /**
@@ -57,11 +62,12 @@ export class GuardianPortalAccessRepository extends BaseRepository<GuardianPorta
     const q = query(
       this.getCollection(),
       where('organisationId', '==', organisationId),
-      where('accessStatus', '==', accessStatus),
-      where('status', '!=', 'deleted')
+      where('accessStatus', '==', accessStatus)
     );
     const snap = await getDocs(q);
-    return snap.docs.map(d => d.data() as GuardianPortalAccess);
+    return snap.docs
+      .map(d => d.data() as GuardianPortalAccess)
+      .filter(a => a.status !== 'deleted');
   }
 
   /**

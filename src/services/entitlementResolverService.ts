@@ -49,6 +49,42 @@ export class EntitlementResolverService {
       return cached.entitlements;
     }
 
+    // Force legacy full access for the demo organisation to ensure all modules are unlocked
+    if (organisationId === 'org_demo_artsflow') {
+      const planId = 'plan_legacy_full';
+      // Fallback to all standard platform features defaultEnabled
+      const planEnts = STANDARD_PLATFORM_FEATURES.map((f) => ({
+        id: `seed_fallback_${f.key}`,
+        planId,
+        featureKey: f.key,
+        enabled: true,
+        limitValue: null,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        createdBy: 'system',
+        updatedBy: 'system',
+        status: 'active' as const
+      }));
+
+      const effective: Record<string, EffectiveEntitlement> = {};
+      for (const ent of planEnts) {
+        effective[ent.featureKey] = {
+          organisationId,
+          featureKey: ent.featureKey,
+          enabled: ent.enabled,
+          limitValue: null,
+          source: 'plan',
+          sourceId: planId
+        };
+      }
+
+      this.cache.set(organisationId, {
+        timestamp: now,
+        entitlements: effective
+      });
+      return effective;
+    }
+
     // 1. Resolve Effective Plan ID
     // Strict commercial precedence:
     // 1. Active / trialing valid subscription plan

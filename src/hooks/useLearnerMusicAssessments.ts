@@ -18,12 +18,13 @@ export const useLearnerMusicAssessments = (learnerId?: string) => {
     const q = query(
       musicAssessmentRepository.getCollection(),
       where('organisationId', '==', organisationId),
-      where('learnerId', '==', learnerId),
-      where('status', '!=', 'deleted')
+      where('learnerId', '==', learnerId)
     );
 
     const unsubscribe = onSnapshot(q, (snapshot) => {
-      const data = snapshot.docs.map(doc => doc.data() as MusicAssessment);
+      const data = snapshot.docs
+        .map(doc => doc.data() as MusicAssessment)
+        .filter(d => d.status !== 'deleted');
       setAssessments(data);
       setLoading(false);
     }, (err) => {

@@ -11,13 +11,14 @@ class InstrumentAllocationRepository extends BaseRepository<InstrumentAllocation
     const q = query(
       this.getCollection(),
       where('organisationId', '==', orgId),
-      where('instrumentId', '==', instrumentId),
-      where('allocationStatus', '==', 'active'),
-      where('status', '!=', 'deleted')
+      where('instrumentId', '==', instrumentId)
     );
     const snap = await getDocs(q);
-    if (snap.empty) return null;
-    return snap.docs[0].data() as InstrumentAllocation;
+    const docs = snap.docs
+      .map(doc => doc.data() as InstrumentAllocation)
+      .filter(doc => doc.status !== 'deleted' && doc.allocationStatus === 'active');
+    if (docs.length === 0) return null;
+    return docs[0];
   }
 }
 

@@ -11,11 +11,12 @@ class SessionRepository extends BaseRepository<Session> {
     const q = query(
       this.getCollection(),
       where('organisationId', '==', orgId),
-      where('groupId', '==', groupId),
-      where('status', '!=', 'deleted')
+      where('groupId', '==', groupId)
     );
     const snapshot = await getDocs(q);
-    return snapshot.docs.map(doc => doc.data() as Session);
+    return snapshot.docs
+      .map(doc => doc.data() as Session)
+      .filter(doc => doc.status !== 'deleted');
   }
 
   async getByGroup(orgId: string, groupId: string): Promise<Session[]> {
@@ -26,11 +27,12 @@ class SessionRepository extends BaseRepository<Session> {
     const q = query(
       this.getCollection(),
       where('organisationId', '==', orgId),
-      where('date', '==', date),
-      where('status', '!=', 'deleted')
+      where('date', '==', date)
     );
     const snapshot = await getDocs(q);
-    return snapshot.docs.map(doc => doc.data() as Session);
+    return snapshot.docs
+      .map(doc => doc.data() as Session)
+      .filter(doc => doc.status !== 'deleted');
   }
 
   async getByDateRange(orgId: string, startDate: string, endDate: string): Promise<Session[]> {
@@ -41,7 +43,9 @@ class SessionRepository extends BaseRepository<Session> {
       where('date', '<=', endDate)
     );
     const snapshot = await getDocs(q);
-    return snapshot.docs.map(doc => doc.data() as Session);
+    return snapshot.docs
+      .map(doc => doc.data() as Session)
+      .filter(doc => doc.status !== 'deleted');
   }
 }
 

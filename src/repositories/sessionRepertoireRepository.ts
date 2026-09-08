@@ -11,11 +11,12 @@ class SessionRepertoireRepository extends BaseRepository<SessionRepertoire> {
     const q = query(
       this.getCollection(),
       where('organisationId', '==', orgId),
-      where('sessionId', '==', sessionId),
-      where('status', '!=', 'deleted')
+      where('sessionId', '==', sessionId)
     );
     const snap = await getDocs(q);
-    return snap.docs.map(doc => doc.data() as SessionRepertoire);
+    return snap.docs
+      .map(doc => doc.data() as SessionRepertoire)
+      .filter(doc => doc.status !== 'deleted');
   }
 }
 

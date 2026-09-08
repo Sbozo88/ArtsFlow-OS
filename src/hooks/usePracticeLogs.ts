@@ -17,12 +17,13 @@ export const usePracticeLogs = () => {
 
     const q = query(
       practiceLogRepository.getCollection(),
-      where('organisationId', '==', organisationId),
-      where('status', '!=', 'deleted')
+      where('organisationId', '==', organisationId)
     );
 
     const unsubscribe = onSnapshot(q, (snapshot) => {
-      const data = snapshot.docs.map(doc => doc.data() as PracticeLog);
+      const data = snapshot.docs
+        .map(doc => doc.data() as PracticeLog)
+        .filter(d => d.status !== 'deleted');
       setPracticeLogs(data);
       setLoading(false);
     }, (err) => {

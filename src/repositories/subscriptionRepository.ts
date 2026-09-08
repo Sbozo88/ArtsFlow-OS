@@ -37,12 +37,12 @@ export class SubscriptionRepository {
   async getByOrganisation(organisationId: string): Promise<Subscription[]> {
     const q = query(
       this.getCollection(),
-      where('organisationId', '==', organisationId),
-      where('status', '!=', 'deleted')
+      where('organisationId', '==', organisationId)
     );
     const snap = await getDocs(q);
     return snap.docs
       .map((d) => d.data() as Subscription)
+      .filter((s) => s.status !== 'deleted')
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   }
 
@@ -67,12 +67,12 @@ export class SubscriptionRepository {
   async getByProviderSubscriptionId(providerSubscriptionId: string): Promise<Subscription | null> {
     const q = query(
       this.getCollection(),
-      where('providerSubscriptionId', '==', providerSubscriptionId),
-      where('status', '!=', 'deleted')
+      where('providerSubscriptionId', '==', providerSubscriptionId)
     );
     const snap = await getDocs(q);
-    if (snap.empty) return null;
-    return snap.docs[0].data() as Subscription;
+    const docs = snap.docs.filter(d => (d.data() as Subscription).status !== 'deleted');
+    if (docs.length === 0) return null;
+    return docs[0].data() as Subscription;
   }
 
   async save(subscription: Subscription): Promise<void> {

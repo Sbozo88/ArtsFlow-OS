@@ -11,22 +11,24 @@ export class GuardianInvitationRepository extends BaseRepository<GuardianInvitat
     const q = query(
       this.getCollection(),
       where('organisationId', '==', organisationId),
-      where('email', '==', email.toLowerCase().trim()),
-      where('status', '!=', 'deleted')
+      where('email', '==', email.toLowerCase().trim())
     );
     const snap = await getDocs(q);
-    return snap.docs.map(d => d.data() as GuardianInvitation);
+    return snap.docs
+      .map(d => d.data() as GuardianInvitation)
+      .filter(d => d.status !== 'deleted');
   }
 
   async getByGuardianId(organisationId: string, guardianId: string): Promise<GuardianInvitation[]> {
     const q = query(
       this.getCollection(),
       where('organisationId', '==', organisationId),
-      where('guardianId', '==', guardianId),
-      where('status', '!=', 'deleted')
+      where('guardianId', '==', guardianId)
     );
     const snap = await getDocs(q);
-    return snap.docs.map(d => d.data() as GuardianInvitation);
+    return snap.docs
+      .map(d => d.data() as GuardianInvitation)
+      .filter(d => d.status !== 'deleted');
   }
 
   async getByToken(token: string): Promise<GuardianInvitation | null> {

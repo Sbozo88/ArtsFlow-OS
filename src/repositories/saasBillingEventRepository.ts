@@ -35,35 +35,37 @@ export class SaaSBillingEventRepository {
     const q = query(
       this.getCollection(),
       where('providerType', '==', providerType),
-      where('providerEventId', '==', providerEventId),
-      where('status', '!=', 'deleted')
+      where('providerEventId', '==', providerEventId)
     );
     const snap = await getDocs(q);
-    if (snap.empty) return null;
-    return snap.docs[0].data() as SaaSBillingEvent;
+    const docs = snap.docs
+      .map(d => d.data() as SaaSBillingEvent)
+      .filter(e => e.status !== 'deleted');
+    if (docs.length === 0) return null;
+    return docs[0];
   }
 
   async getByOrganisation(organisationId: string): Promise<SaaSBillingEvent[]> {
     const q = query(
       this.getCollection(),
-      where('organisationId', '==', organisationId),
-      where('status', '!=', 'deleted')
+      where('organisationId', '==', organisationId)
     );
     const snap = await getDocs(q);
     return snap.docs
       .map((d) => d.data() as SaaSBillingEvent)
+      .filter((e) => e.status !== 'deleted')
       .sort((a, b) => b.receivedAt.localeCompare(a.receivedAt));
   }
 
   async getBySubscriptionId(subscriptionId: string): Promise<SaaSBillingEvent[]> {
     const q = query(
       this.getCollection(),
-      where('subscriptionId', '==', subscriptionId),
-      where('status', '!=', 'deleted')
+      where('subscriptionId', '==', subscriptionId)
     );
     const snap = await getDocs(q);
     return snap.docs
       .map((d) => d.data() as SaaSBillingEvent)
+      .filter((e) => e.status !== 'deleted')
       .sort((a, b) => b.receivedAt.localeCompare(a.receivedAt));
   }
 

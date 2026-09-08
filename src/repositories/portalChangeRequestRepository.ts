@@ -11,22 +11,24 @@ export class PortalChangeRequestRepository extends BaseRepository<PortalChangeRe
     const q = query(
       this.getCollection(),
       where('organisationId', '==', organisationId),
-      where('guardianId', '==', guardianId),
-      where('status', '!=', 'deleted')
+      where('guardianId', '==', guardianId)
     );
     const snap = await getDocs(q);
-    return snap.docs.map(d => d.data() as PortalChangeRequest);
+    return snap.docs
+      .map(d => d.data() as PortalChangeRequest)
+      .filter(d => d.status !== 'deleted');
   }
 
   async getPending(organisationId: string): Promise<PortalChangeRequest[]> {
     const q = query(
       this.getCollection(),
       where('organisationId', '==', organisationId),
-      where('requestStatus', '==', 'pending'),
-      where('status', '!=', 'deleted')
+      where('requestStatus', '==', 'pending')
     );
     const snap = await getDocs(q);
-    return snap.docs.map(d => d.data() as PortalChangeRequest);
+    return snap.docs
+      .map(d => d.data() as PortalChangeRequest)
+      .filter(d => d.status !== 'deleted');
   }
 
   async updateRequestStatus(

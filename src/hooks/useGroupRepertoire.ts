@@ -18,12 +18,13 @@ export const useGroupRepertoire = (groupId?: string) => {
     const q = query(
       repertoireRepository.getCollection(),
       where('organisationId', '==', organisationId),
-      where('groupId', '==', groupId),
-      where('status', '!=', 'deleted')
+      where('groupId', '==', groupId)
     );
 
     const unsubscribe = onSnapshot(q, (snapshot) => {
-      const data = snapshot.docs.map(doc => doc.data() as Repertoire);
+      const data = snapshot.docs
+        .map(doc => doc.data() as Repertoire)
+        .filter(d => d.status !== 'deleted');
       setRepertoire(data);
       setLoading(false);
     }, (err) => {

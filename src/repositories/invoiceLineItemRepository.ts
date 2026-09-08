@@ -11,11 +11,12 @@ export class InvoiceLineItemRepository extends BaseRepository<InvoiceLineItem> {
     const q = query(
       this.getCollection(),
       where('organisationId', '==', orgId),
-      where('invoiceId', '==', invoiceId),
-      where('status', '!=', 'deleted')
+      where('invoiceId', '==', invoiceId)
     );
     const snapshot = await getDocs(q);
-    return snapshot.docs.map(doc => doc.data() as InvoiceLineItem);
+    return snapshot.docs
+      .map(doc => doc.data() as InvoiceLineItem)
+      .filter(doc => doc.status !== 'deleted');
   }
 
   async getByInvoice(orgId: string, invoiceId: string): Promise<InvoiceLineItem[]> {

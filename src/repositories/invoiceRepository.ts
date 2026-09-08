@@ -11,11 +11,12 @@ export class InvoiceRepository extends BaseRepository<Invoice> {
     const q = query(
       this.getCollection(),
       where('organisationId', '==', orgId),
-      where('learnerId', '==', learnerId),
-      where('status', '!=', 'deleted')
+      where('learnerId', '==', learnerId)
     );
     const snapshot = await getDocs(q);
-    return snapshot.docs.map(doc => doc.data() as Invoice);
+    return snapshot.docs
+      .map(doc => doc.data() as Invoice)
+      .filter(doc => doc.status !== 'deleted');
   }
 
   async getByLearner(orgId: string, learnerId: string): Promise<Invoice[]> {

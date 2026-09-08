@@ -18,12 +18,13 @@ export const useLearnerPractice = (learnerId?: string) => {
     const q = query(
       practiceLogRepository.getCollection(),
       where('organisationId', '==', organisationId),
-      where('learnerId', '==', learnerId),
-      where('status', '!=', 'deleted')
+      where('learnerId', '==', learnerId)
     );
 
     const unsubscribe = onSnapshot(q, (snapshot) => {
-      const data = snapshot.docs.map(doc => doc.data() as PracticeLog);
+      const data = snapshot.docs
+        .map(doc => doc.data() as PracticeLog)
+        .filter(d => d.status !== 'deleted');
       setPracticeLogs(data);
       setLoading(false);
     }, (err) => {

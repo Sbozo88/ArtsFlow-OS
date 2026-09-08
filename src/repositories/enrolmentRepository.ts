@@ -11,11 +11,12 @@ class EnrolmentRepository extends BaseRepository<Enrolment> {
     const q = query(
       this.getCollection(),
       where('organisationId', '==', orgId),
-      where('learnerId', '==', learnerId),
-      where('status', '!=', 'deleted')
+      where('learnerId', '==', learnerId)
     );
     const snapshot = await getDocs(q);
-    return snapshot.docs.map(doc => doc.data() as Enrolment);
+    return snapshot.docs
+      .map(doc => doc.data() as Enrolment)
+      .filter(doc => doc.status !== 'deleted');
   }
 
   async getByLearner(orgId: string, learnerId: string): Promise<Enrolment[]> {
@@ -26,11 +27,12 @@ class EnrolmentRepository extends BaseRepository<Enrolment> {
     const q = query(
       this.getCollection(),
       where('organisationId', '==', orgId),
-      where('groupId', '==', groupId),
-      where('status', '!=', 'deleted')
+      where('groupId', '==', groupId)
     );
     const snapshot = await getDocs(q);
-    return snapshot.docs.map(doc => doc.data() as Enrolment);
+    return snapshot.docs
+      .map(doc => doc.data() as Enrolment)
+      .filter(doc => doc.status !== 'deleted');
   }
 
   async getActiveByGroupId(orgId: string, groupId: string): Promise<Enrolment[]> {

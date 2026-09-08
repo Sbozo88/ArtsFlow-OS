@@ -4,9 +4,7 @@ import {
   getDoc,
   getDocs,
   setDoc,
-  updateDoc,
-  query,
-  where
+  updateDoc
 } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import type { OrganisationOnboarding } from '../types';
@@ -28,17 +26,7 @@ export class OrganisationOnboardingRepository {
   async getByOrganisationId(organisationId: string): Promise<OrganisationOnboarding | null> {
     // Primary deterministic ID convention
     const directDoc = await this.getById(`onboarding_${organisationId}`);
-    if (directDoc) return directDoc;
-
-    // Fallback query by organisationId field
-    const q = query(
-      this.getCollection(),
-      where('organisationId', '==', organisationId),
-      where('status', '!=', 'deleted')
-    );
-    const snap = await getDocs(q);
-    if (snap.empty) return null;
-    return snap.docs[0].data() as OrganisationOnboarding;
+    return directDoc;
   }
 
   async getAll(): Promise<OrganisationOnboarding[]> {

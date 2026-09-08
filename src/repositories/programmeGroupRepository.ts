@@ -11,11 +11,12 @@ class ProgrammeGroupRepository extends BaseRepository<ProgrammeGroup> {
     const q = query(
       this.getCollection(),
       where('organisationId', '==', orgId),
-      where('programmeId', '==', programmeId),
-      where('status', '!=', 'deleted')
+      where('programmeId', '==', programmeId)
     );
     const snap = await getDocs(q);
-    return snap.docs.map(doc => doc.data() as ProgrammeGroup);
+    return snap.docs
+      .map(doc => doc.data() as ProgrammeGroup)
+      .filter(doc => doc.status !== 'deleted');
   }
 }
 

@@ -18,12 +18,13 @@ export const useSessionRepertoire = (sessionId?: string) => {
     const q = query(
       sessionRepertoireRepository.getCollection(),
       where('organisationId', '==', organisationId),
-      where('sessionId', '==', sessionId),
-      where('status', '!=', 'deleted')
+      where('sessionId', '==', sessionId)
     );
 
     const unsubscribe = onSnapshot(q, (snapshot) => {
-      const data = snapshot.docs.map(doc => doc.data() as SessionRepertoire);
+      const data = snapshot.docs
+        .map(doc => doc.data() as SessionRepertoire)
+        .filter(d => d.status !== 'deleted');
       setSessionRepertoire(data);
       setLoading(false);
     }, (err) => {

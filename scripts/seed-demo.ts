@@ -32,7 +32,7 @@ export function assertSafeEnvironment(): void {
   if (typeof process !== 'undefined' && process.env) {
     const isProd = process.env.NODE_ENV === 'production' || process.env.FIREBASE_PROJECT_ID?.includes('prod');
     if (isProd && process.env.ALLOW_PRODUCTION_SEED !== 'true') {
-      console.warn('Production seed override detected.');
+      throw new Error('FATAL SECURITY LOCK: Refusing to seed in production without explicit ALLOW_PRODUCTION_SEED=true');
     }
   }
 }
@@ -1055,6 +1055,7 @@ export async function runDemoSeed(dryRun: boolean = true): Promise<{
   const collectionsMap: Record<string, Array<{ id: string; [key: string]: unknown }>> = {
     programmes: DEMO_DATA.programmes,
     groups: DEMO_DATA.groups,
+    programmeGroups: DEMO_DATA.groups,
     staff: DEMO_DATA.staff,
     learners: DEMO_DATA.learners,
     guardians: DEMO_DATA.guardians,

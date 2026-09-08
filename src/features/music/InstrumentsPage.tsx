@@ -6,9 +6,9 @@ export const InstrumentsPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
 
   const filteredInstruments = instruments.filter(i => 
-    i.assetNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    i.assetNumber?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     (i.make && i.make.toLowerCase().includes(searchTerm.toLowerCase())) ||
-    i.instrumentType.toLowerCase().includes(searchTerm.toLowerCase())
+    i.instrumentType?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   return (

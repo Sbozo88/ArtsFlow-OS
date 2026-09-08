@@ -17,12 +17,13 @@ export const useInstrumentAllocations = () => {
 
     const q = query(
       instrumentAllocationRepository.getCollection(),
-      where('organisationId', '==', organisationId),
-      where('status', '!=', 'deleted')
+      where('organisationId', '==', organisationId)
     );
 
     const unsubscribe = onSnapshot(q, (snapshot) => {
-      const data = snapshot.docs.map(doc => doc.data() as InstrumentAllocation);
+      const data = snapshot.docs
+        .map(doc => doc.data() as InstrumentAllocation)
+        .filter(d => d.status !== 'deleted');
       setAllocations(data);
       setLoading(false);
     }, (err) => {

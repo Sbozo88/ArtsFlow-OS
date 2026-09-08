@@ -80,16 +80,34 @@ export class BaseRepository<T extends BaseRecord> {
   }
 
   async getByOrganisation(orgId: string, additionalConstraints: QueryConstraint[] = []): Promise<T[]> {
-    const q = query(
-      this.getCollection(), 
-      where('organisationId', '==', orgId),
-      where('status', '!=', 'deleted'),
-      ...additionalConstraints,
-      limit(BaseRepository.MAX_ORGANISATION_QUERY_RESULTS)
-    );
-    
-    const snapshot = await getDocs(q);
-    return snapshot.docs.map((doc: DocumentData) => doc.data() as T);
+    try {
+      const q = query(
+        this.getCollection(),
+        where('organisationId', '==', orgId),
+        ...additionalConstraints,
+        limit(BaseRepository.MAX_ORGANISATION_QUERY_RESULTS)
+      );
+
+      const snapshot = await getDocs(q);
+      return snapshot.docs
+        .map((doc: DocumentData) => doc.data() as T)
+        .filter((item: T) => item.status !== 'deleted');
+    } catch (err: unknown) {
+      const firebaseErr = err as { code?: string; message?: string };
+      if (firebaseErr?.code === 'failed-precondition' && firebaseErr?.message?.includes('index')) {
+        console.warn(`[BaseRepository] Index required or building for ${this.collectionName}, using resilient fallback.`);
+        const fallbackQ = query(
+          this.getCollection(),
+          where('organisationId', '==', orgId),
+          limit(BaseRepository.MAX_ORGANISATION_QUERY_RESULTS)
+        );
+        const snapshot = await getDocs(fallbackQ);
+        return snapshot.docs
+          .map((doc: DocumentData) => doc.data() as T)
+          .filter((item: T) => item.status !== 'deleted');
+      }
+      throw err;
+    }
   }
 
   async archive(orgId: string, actorId: string, id: string): Promise<void> {

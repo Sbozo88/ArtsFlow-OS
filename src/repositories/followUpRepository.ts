@@ -11,33 +11,36 @@ class FollowUpRepository extends BaseRepository<FollowUp> {
     const q = query(
       this.getCollection(),
       where('organisationId', '==', orgId),
-      where('learnerId', '==', learnerId),
-      where('status', '!=', 'deleted')
+      where('learnerId', '==', learnerId)
     );
     const snapshot = await getDocs(q);
-    return snapshot.docs.map(doc => doc.data() as FollowUp);
+    return snapshot.docs
+      .map(doc => doc.data() as FollowUp)
+      .filter(doc => doc.status !== 'deleted');
   }
 
   async getByOwnerId(orgId: string, ownerId: string): Promise<FollowUp[]> {
     const q = query(
       this.getCollection(),
       where('organisationId', '==', orgId),
-      where('ownerId', '==', ownerId),
-      where('status', '!=', 'deleted')
+      where('ownerId', '==', ownerId)
     );
     const snapshot = await getDocs(q);
-    return snapshot.docs.map(doc => doc.data() as FollowUp);
+    return snapshot.docs
+      .map(doc => doc.data() as FollowUp)
+      .filter(doc => doc.status !== 'deleted');
   }
 
   async getByStatus(orgId: string, followUpStatus: string): Promise<FollowUp[]> {
     const q = query(
       this.getCollection(),
       where('organisationId', '==', orgId),
-      where('followUpStatus', '==', followUpStatus),
-      where('status', '!=', 'deleted')
+      where('followUpStatus', '==', followUpStatus)
     );
     const snapshot = await getDocs(q);
-    return snapshot.docs.map(doc => doc.data() as FollowUp);
+    return snapshot.docs
+      .map(doc => doc.data() as FollowUp)
+      .filter(doc => doc.status !== 'deleted');
   }
 }
 

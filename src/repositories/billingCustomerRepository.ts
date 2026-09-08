@@ -28,23 +28,27 @@ export class BillingCustomerRepository {
   async getByOrganisation(organisationId: string): Promise<BillingCustomer | null> {
     const q = query(
       this.getCollection(),
-      where('organisationId', '==', organisationId),
-      where('status', '!=', 'deleted')
+      where('organisationId', '==', organisationId)
     );
     const snap = await getDocs(q);
-    if (snap.empty) return null;
-    return snap.docs[0].data() as BillingCustomer;
+    const docs = snap.docs
+      .map(d => d.data() as BillingCustomer)
+      .filter(d => d.status !== 'deleted');
+    if (docs.length === 0) return null;
+    return docs[0];
   }
 
   async getByProviderCustomerId(providerCustomerId: string): Promise<BillingCustomer | null> {
     const q = query(
       this.getCollection(),
-      where('providerCustomerId', '==', providerCustomerId),
-      where('status', '!=', 'deleted')
+      where('providerCustomerId', '==', providerCustomerId)
     );
     const snap = await getDocs(q);
-    if (snap.empty) return null;
-    return snap.docs[0].data() as BillingCustomer;
+    const docs = snap.docs
+      .map(d => d.data() as BillingCustomer)
+      .filter(d => d.status !== 'deleted');
+    if (docs.length === 0) return null;
+    return docs[0];
   }
 
   async save(customer: BillingCustomer): Promise<void> {
