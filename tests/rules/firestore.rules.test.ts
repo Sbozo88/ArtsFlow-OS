@@ -58,6 +58,8 @@ async function seed() {
     const db = context.firestore();
     await Promise.all([
       db.doc('users/super-admin').set({ email: 'super@test.org', role: 'super_admin', status: 'active', platformRole: 'super_admin' }),
+      db.doc('organisations/org-a').set(record('org-a', 'org-a', 'admin-a', { name: 'Org A', organisationType: 'School' })),
+      db.doc('organisations/org-b').set(record('org-b', 'org-b', 'admin-b', { name: 'Org B', organisationType: 'School' })),
       db.doc('users/admin-a').set(user('org-a', 'organisation_admin')),
       db.doc('organisationMemberships/mem_admin-a_org-a').set(record('mem_admin-a_org-a', 'org-a', 'admin-a', { userId: 'admin-a', role: 'organisation_admin', membershipStatus: 'active' })),
       db.doc('users/admin-b').set(user('org-b', 'organisation_admin')),
@@ -450,8 +452,41 @@ describe('Firestore tenant and authority boundaries', () => {
     // Platform Super Admin can read all feedback
     await assertSucceeds(superAdminDb.doc('customerFeedback/fb-1').get());
 
-    // Tenant Admin CANNOT update feedback status (only Super Admin can review/plan/resolve)
     await assertFails(adminADb.doc('customerFeedback/fb-1').update({ status: 'resolved' }));
     await assertSucceeds(superAdminDb.doc('customerFeedback/fb-1').update({ status: 'reviewed' }));
+  });
+
+  it('enforces suspended organisation status on writes at the data layer', async () => {
+    await seed();
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      const db = context.firestore();
+      // Suspend org-a
+      await db.doc('organisations/org-a').set(
+        record('org-a', 'org-a', 'admin-a', { tenantStatus: 'suspended', name: 'Org A', organisationType: 'School' }), { merge: true }
+      );
+    });
+
+    const teacherDb = testEnv.authenticatedContext('teacher-a').firestore();
+    const adminDb = testEnv.authenticatedContext('admin-a').firestore();
+
+    // Writes should fail for suspended org
+    await assertFails(teacherDb.doc('attendance/suspended-attendance').set(
+      record('suspended-attendance', 'org-a', 'teacher-a', { learnerId: 'learner-a' })
+    ));
+    await assertFails(adminDb.doc('learners/suspended-learner').set(
+      record('suspended-learner', 'org-a', 'admin-a', { firstName: 'Suspended' })
+    ));
+    
+    // Restore org-a
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      await context.firestore().doc('organisations/org-a').set(
+        { tenantStatus: 'active' }, { merge: true }
+      );
+    });
+
+    // Writes should succeed again
+    await assertSucceeds(teacherDb.doc('attendance/restored-attendance').set(
+      record('restored-attendance', 'org-a', 'teacher-a', { learnerId: 'learner-a' })
+    ));
   });
 });

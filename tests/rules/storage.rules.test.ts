@@ -19,6 +19,10 @@ async function seedUsers() {
       db.doc('users/admin-a').set({ organisationId: 'org-a', role: 'organisation_admin' }),
       db.doc('users/teacher-a').set({ organisationId: 'org-a', role: 'teacher' }),
       db.doc('users/finance-a').set({ organisationId: 'org-a', role: 'finance' }),
+      db.doc('users/admin-a').set({ email: 'admin@a.test', role: 'organisation_admin', organisationId: 'org-a' }),
+      db.doc('users/teacher-a').set({ email: 'teacher@a.test', role: 'teacher', organisationId: 'org-a' }),
+      db.doc('organisations/org-a').set({ id: 'org-a', organisationId: 'org-a', name: 'Org A', organisationType: 'School', tenantStatus: 'active' }),
+      db.doc('organisations/org-b').set({ id: 'org-b', organisationId: 'org-b', name: 'Org B', organisationType: 'School', tenantStatus: 'active' }),
       db.doc('users/admin-b').set({ organisationId: 'org-b', role: 'organisation_admin' }),
       db.doc('users/guardian-a').set({ organisationId: 'org-a', role: 'guardian' }),
       db.doc('organisationMemberships/mem_admin-a_org-a').set({

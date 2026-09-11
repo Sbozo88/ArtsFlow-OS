@@ -104,10 +104,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (resolvedMembership) {
         resolvedOrgId = resolvedMembership.organisationId;
         resolvedRole = resolvedMembership.role;
-      } else if (userMemberships.length === 0 && userData?.organisationId && userData?.role !== 'super_admin') {
-        // Fallback: Legacy v1.0 user document
-        resolvedOrgId = userData.organisationId;
-        resolvedRole = userData.role;
       }
 
       setOrganisationId(resolvedOrgId);

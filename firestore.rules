@@ -109,14 +109,22 @@ service cloud.firestore {
       return sameOrganisation(resource.data.organisationId);
     }
 
+    function isTenantOperational(orgId) {
+      return exists(/databases/$(database)/documents/organisations/$(orgId))
+        && (!('tenantStatus' in get(/databases/$(database)/documents/organisations/$(orgId)).data)
+            || get(/databases/$(database)/documents/organisations/$(orgId)).data.tenantStatus in ['active', 'provisioning', 'trial']);
+    }
+
     function inOrganisationOnCreate(docId) {
       return sameOrganisation(request.resource.data.organisationId)
-        && validNewBaseRecord(docId);
+        && validNewBaseRecord(docId)
+        && isTenantOperational(request.resource.data.organisationId);
     }
 
     function inOrganisationOnUpdate() {
       return sameOrganisation(resource.data.organisationId)
-        && validBaseRecordUpdate();
+        && validBaseRecordUpdate()
+        && isTenantOperational(resource.data.organisationId);
     }
 
     function isPeopleCollection(name) {
