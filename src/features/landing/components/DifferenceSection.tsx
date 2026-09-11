@@ -13,10 +13,10 @@ export const DifferenceSection: React.FC = () => {
   ];
 
   return (
-    <section className="py-32 bg-[#F7F8FA] border-t border-slate-200">
+    <section className="py-32 bg-landing-bg border-t border-landing-border">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <FadeIn>
-          <h2 className="text-4xl md:text-5xl font-display font-black text-slate-900 tracking-tight mb-16 max-w-3xl mx-auto">
+          <h2 className="text-4xl md:text-5xl font-display font-black text-landing-text-primary tracking-tight mb-16 max-w-3xl mx-auto">
             Stop managing your programme across disconnected tools.
           </h2>
         </FadeIn>
@@ -42,7 +42,7 @@ export const DifferenceSection: React.FC = () => {
                   className="absolute"
                   style={{ top: pos.top, left: pos.left, transform: `rotate(${pos.rotate})` }}
                 >
-                  <div className="bg-white border border-slate-200 shadow-sm rounded-lg px-4 py-2 text-sm font-semibold text-slate-500 whitespace-nowrap">
+                  <div className="bg-landing-surface border border-landing-border shadow-sm rounded-lg px-4 py-2 text-sm font-semibold text-landing-text-secondary whitespace-nowrap">
                     {tool}
                   </div>
                 </FadeIn>
@@ -59,14 +59,14 @@ export const DifferenceSection: React.FC = () => {
 
           <div className="flex-1 w-full flex items-center justify-center h-[300px]">
             <FadeIn delay={600} direction="left">
-              <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-xl shadow-blue-900/5 relative overflow-hidden group">
+              <div className="bg-landing-surface rounded-3xl p-8 border border-landing-border shadow-xl shadow-blue-900/5 relative overflow-hidden group">
                 <div className="absolute inset-0 bg-gradient-to-br from-blue-50/50 to-teal-50/50"></div>
                 <div className="relative z-10 flex flex-col items-center justify-center gap-4">
-                  <div className="w-16 h-16 rounded-2xl bg-blue-600 flex items-center justify-center shadow-lg shadow-blue-600/20 group-hover:scale-105 transition-transform">
+                  <div className="w-16 h-16 rounded-2xl bg-landing-accent-blue flex items-center justify-center shadow-lg shadow-blue-600/20 group-hover:scale-105 transition-transform">
                     <Sparkles className="w-8 h-8 text-white" />
                   </div>
-                  <div className="text-2xl font-black text-slate-900 font-display">ArtsFlow OS</div>
-                  <div className="text-sm font-medium text-slate-500">One connected platform</div>
+                  <div className="text-2xl font-black text-landing-text-primary font-display">ArtsFlow OS</div>
+                  <div className="text-sm font-medium text-landing-text-secondary">One connected platform</div>
                 </div>
               </div>
             </FadeIn>

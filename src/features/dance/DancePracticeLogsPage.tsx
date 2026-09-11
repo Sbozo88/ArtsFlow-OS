@@ -30,7 +30,7 @@ export const DancePracticeLogsPage = () => {
               <tr key={log.id}>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{new Date(log.practiceDate).toLocaleDateString()}</td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{log.learnerId}</td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 capitalize">{log.practiceType.replace('_', ' ')}</td>
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 capitalize">{(log.practiceType || '').replace('_', ' ')}</td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                   {log.durationMinutes ? `${log.durationMinutes} min` : '-'}
                 </td>

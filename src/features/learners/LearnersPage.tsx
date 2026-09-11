@@ -20,8 +20,8 @@ export const LearnersPage: React.FC = () => {
 
   const filteredLearners = learners.filter(l => 
     l.status === statusFilter &&
-    (l.firstName.toLowerCase().includes(search.toLowerCase()) || 
-     l.lastName.toLowerCase().includes(search.toLowerCase()))
+    ((l.firstName || '').toLowerCase().includes(search.toLowerCase()) ||
+     (l.lastName || '').toLowerCase().includes(search.toLowerCase()))
   );
 
   const handleCreate = async (e: React.FormEvent) => {

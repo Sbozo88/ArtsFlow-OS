@@ -30,7 +30,7 @@ export const DanceAssessmentsPage = () => {
               <tr key={assessment.id}>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{new Date(assessment.assessmentDate).toLocaleDateString()}</td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{assessment.learnerId}</td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 capitalize">{assessment.assessmentType.replace('_', ' ')}</td>
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 capitalize">{(assessment.assessmentType || '').replace('_', ' ')}</td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                   {assessment.overallScore !== undefined ? `${assessment.overallScore.toFixed(1)}/10` : '-'}
                 </td>

@@ -37,7 +37,7 @@ export const SessionsPage: React.FC = () => {
   const filteredSessions = sessions.filter(s =>
     s.sessionStatus === statusFilter &&
     (groupFilter === 'All' || s.groupId === groupFilter)
-  ).sort((a, b) => b.date.localeCompare(a.date));
+  ).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -110,7 +110,7 @@ export const SessionsPage: React.FC = () => {
           {filteredSessions.map(s => {
             const group = groups.find(g => g.id === s.groupId);
             const programme = programmes.find(p => p.id === group?.programmeId);
-            const teachers = staff.filter(st => s.teacherIds.includes(st.id));
+            const teachers = staff.filter(st => (s.teacherIds || []).includes(st.id));
 
             return (
               <div key={s.id} className="bg-white rounded-lg shadow-sm border border-slate-200 p-4 hover:shadow-md transition-shadow">

@@ -38,20 +38,20 @@ export const CoreFeaturesSection: React.FC = () => {
       title: "Finance & Parents",
       description: "Automate term billing, track outstanding balances, and keep guardians informed via a dedicated portal.",
       icon: <CreditCard className="w-6 h-6 text-white" />,
-      color: "from-emerald-500 to-teal-500"
+      color: "from-emerald-500 to-landing-accent-teal"
     }
   ];
 
   return (
-    <section id="features" className="py-24 bg-[#F7F8FA]">
+    <section id="features" className="py-24 bg-landing-bg">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <FadeIn>
-            <h2 className="text-sm font-bold text-blue-600 uppercase tracking-widest mb-3">Features</h2>
-            <h3 className="text-4xl md:text-5xl font-display font-bold text-slate-900 tracking-tight mb-6">
+            <h2 className="text-sm font-bold text-landing-accent-blue uppercase tracking-widest mb-3">Features</h2>
+            <h3 className="text-4xl md:text-5xl font-display font-bold text-landing-text-primary tracking-tight mb-6">
               Everything you need<br />to run your arts programme.
             </h3>
-            <p className="text-lg text-slate-600">
+            <p className="text-lg text-landing-text-secondary">
               One connected platform for teaching, administration, performances and families.
             </p>
           </FadeIn>
@@ -60,7 +60,7 @@ export const CoreFeaturesSection: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {features.map((feature, index) => (
             <FadeIn key={feature.title} delay={index * 100}>
-              <div className="group bg-white p-8 rounded-[24px] border border-slate-200 shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1 relative overflow-hidden h-full flex flex-col">
+              <div className="group bg-landing-surface p-8 rounded-[24px] border border-landing-border shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1 relative overflow-hidden h-full flex flex-col">
                 {/* Subtle dotted texture inside the card */}
                 <div className="absolute inset-0 bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] [background-size:16px_16px] opacity-30 group-hover:opacity-50 transition-opacity"></div>
                 
@@ -68,11 +68,11 @@ export const CoreFeaturesSection: React.FC = () => {
                   {feature.icon}
                 </div>
                 
-                <h4 className="relative z-10 text-xl font-bold text-slate-900 mb-3 group-hover:text-blue-600 transition-colors">
+                <h4 className="relative z-10 text-xl font-bold text-landing-text-primary mb-3 group-hover:text-landing-accent-blue transition-colors">
                   {feature.title}
                 </h4>
                 
-                <p className="relative z-10 text-slate-600 leading-relaxed flex-1">
+                <p className="relative z-10 text-landing-text-secondary leading-relaxed flex-1">
                   {feature.description}
                 </p>
               </div>

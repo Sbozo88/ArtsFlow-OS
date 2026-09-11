@@ -35,7 +35,7 @@ export const GroupsPage: React.FC = () => {
   const filteredGroups = groups.filter(g => 
     g.status === statusFilter &&
     (programmeFilter === 'All' || g.programmeId === programmeFilter) &&
-    g.name.toLowerCase().includes(search.toLowerCase())
+    (g.name || '').toLowerCase().includes(search.toLowerCase())
   );
 
   const handleCreate = async (e: React.FormEvent) => {

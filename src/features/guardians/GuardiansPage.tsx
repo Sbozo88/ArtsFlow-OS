@@ -83,8 +83,8 @@ export const GuardiansPage: React.FC = () => {
 
   const filteredGuardians = guardians.filter(g => 
     g.status === statusFilter &&
-    (g.firstName.toLowerCase().includes(search.toLowerCase()) || 
-     g.lastName.toLowerCase().includes(search.toLowerCase()) ||
+    ((g.firstName || '').toLowerCase().includes(search.toLowerCase()) ||
+     (g.lastName || '').toLowerCase().includes(search.toLowerCase()) ||
      (g.email && g.email.toLowerCase().includes(search.toLowerCase())))
   );
 

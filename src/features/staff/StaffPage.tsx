@@ -33,8 +33,8 @@ export const StaffPage: React.FC = () => {
 
   const filteredStaff = staff.filter(s => 
     s.status === statusFilter &&
-    (s.firstName.toLowerCase().includes(search.toLowerCase()) || 
-     s.lastName.toLowerCase().includes(search.toLowerCase()))
+    ((s.firstName || '').toLowerCase().includes(search.toLowerCase()) ||
+     (s.lastName || '').toLowerCase().includes(search.toLowerCase()))
   );
 
   const handleCreate = async (e: React.FormEvent) => {

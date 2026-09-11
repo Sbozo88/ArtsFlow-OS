@@ -21,7 +21,7 @@ export const ProgrammesPage: React.FC = () => {
   const filteredProgrammes = programmes.filter(p => 
     p.status === statusFilter &&
     (typeFilter === 'All' || p.programmeType === typeFilter) &&
-    p.name.toLowerCase().includes(search.toLowerCase())
+    (p.name || '').toLowerCase().includes(search.toLowerCase())
   );
 
   const handleCreate = async (e: React.FormEvent) => {

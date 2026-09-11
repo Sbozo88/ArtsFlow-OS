@@ -79,8 +79,8 @@ export const SubstitutionModal: React.FC<SubstitutionModalProps> = ({
   // Only upcoming active sessions
   const todayStr = new Date().toISOString().split('T')[0];
   const upcomingSessions = sessions
-    .filter(s => s.date >= todayStr && s.sessionStatus !== 'cancelled')
-    .sort((a, b) => a.date.localeCompare(b.date));
+    .filter(s => (s.date || '') >= todayStr && s.sessionStatus !== 'cancelled')
+    .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">

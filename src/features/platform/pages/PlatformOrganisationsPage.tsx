@@ -132,8 +132,8 @@ export const PlatformOrganisationsPage: React.FC = () => {
       const term = search.trim().toLowerCase();
       const matchesSearch =
         !term ||
-        org.name.toLowerCase().includes(term) ||
-        org.id.toLowerCase().includes(term) ||
+        (org.name || '').toLowerCase().includes(term) ||
+        (org.id || '').toLowerCase().includes(term) ||
         (org.primaryAdminEmail && org.primaryAdminEmail.toLowerCase().includes(term)) ||
         (org.slug && org.slug.toLowerCase().includes(term));
 
@@ -462,7 +462,7 @@ export const PlatformOrganisationsPage: React.FC = () => {
                       <td className="py-4 px-6">
                         <div className="flex items-center gap-3">
                           <div className="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-slate-700 font-bold text-xs shrink-0 border border-slate-200">
-                            {org.name.substring(0, 2).toUpperCase()}
+                            {(org.name || '??').substring(0, 2).toUpperCase()}
                           </div>
                           <div>
                             <div className="flex items-center gap-2">

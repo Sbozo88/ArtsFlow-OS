@@ -118,8 +118,8 @@ export const DashboardPage: React.FC = () => {
 
 
   const upcomingSessions = sessions
-    .filter(s => s.date >= today && s.sessionStatus === 'scheduled')
-    .sort((a, b) => a.date.localeCompare(b.date) || a.startTime.localeCompare(b.startTime))
+    .filter(s => s.sessionStatus === 'scheduled' && new Date(s.date || '') >= new Date(today))
+    .sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.startTime || '').localeCompare(b.startTime || ''))
     .slice(0, 5);
 
   const recentLearners = [...learners].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).slice(0, 5);
@@ -190,7 +190,7 @@ export const DashboardPage: React.FC = () => {
             >
               <div className="flex items-center justify-between text-xs text-slate-400">
                 <span className="font-semibold">Step 1</span>
-                <span className="text-emerald-400 font-bold">{learners.length > 0 ? '✓ Added' : 'Pending'}</span>
+                <span className={learners.length > 0 ? "text-emerald-400 font-bold" : "text-slate-400 font-bold"}>{learners.length > 0 ? '✓ Added' : 'Pending'}</span>
               </div>
               <span className="text-sm font-bold text-white mt-2 group-hover:text-indigo-400 transition-colors">Add Learners</span>
               <span className="text-[11px] text-slate-400 mt-0.5">Roster or CSV import</span>
@@ -202,7 +202,7 @@ export const DashboardPage: React.FC = () => {
             >
               <div className="flex items-center justify-between text-xs text-slate-400">
                 <span className="font-semibold">Step 2</span>
-                <span className="text-slate-400 font-bold">Invite</span>
+                <span className={staff.length > 0 ? "text-emerald-400 font-bold" : "text-slate-400 font-bold"}>{staff.length > 0 ? '✓ Invited' : 'Pending'}</span>
               </div>
               <span className="text-sm font-bold text-white mt-2 group-hover:text-indigo-400 transition-colors">Invite Teachers</span>
               <span className="text-[11px] text-slate-400 mt-0.5">Assign permissions</span>
@@ -214,7 +214,7 @@ export const DashboardPage: React.FC = () => {
             >
               <div className="flex items-center justify-between text-xs text-slate-400">
                 <span className="font-semibold">Step 3</span>
-                <span className="text-slate-400 font-bold">Schedule</span>
+                <span className={sessions.length > 0 ? "text-emerald-400 font-bold" : "text-slate-400 font-bold"}>{sessions.length > 0 ? '✓ Scheduled' : 'Pending'}</span>
               </div>
               <span className="text-sm font-bold text-white mt-2 group-hover:text-indigo-400 transition-colors">Schedule Session</span>
               <span className="text-[11px] text-slate-400 mt-0.5">Create term timetable</span>
@@ -226,7 +226,7 @@ export const DashboardPage: React.FC = () => {
             >
               <div className="flex items-center justify-between text-xs text-slate-400">
                 <span className="font-semibold">Step 4</span>
-                <span className="text-slate-400 font-bold">Register</span>
+                <span className={enrolments.length > 0 ? "text-emerald-400 font-bold" : "text-slate-400 font-bold"}>{enrolments.length > 0 ? '✓ Ready' : 'Pending'}</span>
               </div>
               <span className="text-sm font-bold text-white mt-2 group-hover:text-indigo-400 transition-colors">Mark Attendance</span>
               <span className="text-[11px] text-slate-400 mt-0.5">Mobile-friendly register</span>
@@ -238,7 +238,7 @@ export const DashboardPage: React.FC = () => {
             >
               <div className="flex items-center justify-between text-xs text-slate-400">
                 <span className="font-semibold">Step 5</span>
-                <span className="text-slate-400 font-bold">Explore</span>
+                <span className={programmes.length > 0 ? "text-emerald-400 font-bold" : "text-slate-400 font-bold"}>{programmes.length > 0 ? '✓ Explored' : 'Pending'}</span>
               </div>
               <span className="text-sm font-bold text-white mt-2 group-hover:text-indigo-400 transition-colors">Music & Dance</span>
               <span className="text-[11px] text-slate-400 mt-0.5">Instruments & syllabus</span>

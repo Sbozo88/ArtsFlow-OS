@@ -31,7 +31,7 @@ export const CommunicationHistoryPage: React.FC = () => {
     if (searchTerm.trim()) {
       const q = searchTerm.toLowerCase();
       const matchSubject = c.subject?.toLowerCase().includes(q);
-      const matchBody = c.body.toLowerCase().includes(q);
+      const matchBody = (c.body || '').toLowerCase().includes(q);
       if (!matchSubject && !matchBody) return false;
     }
     return true;

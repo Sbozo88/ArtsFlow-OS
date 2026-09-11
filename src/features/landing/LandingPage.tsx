@@ -16,20 +16,20 @@ import { LandingFooter } from './components/LandingFooter';
 
 export const LandingPage: React.FC = () => {
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F8FA] text-slate-900 font-sans selection:bg-blue-500 selection:text-white">
+    <div className="min-h-screen flex flex-col bg-landing-bg text-landing-text-primary font-sans selection:bg-landing-accent-blue selection:text-white">
       <LandingNavbar />
       
       <main className="flex-1">
         <HeroSection />
         <TrustStrip />
         <CoreFeaturesSection />
-        <SecondaryFeatureGrid />
-        <MetricsSection />
+        <DifferenceSection />
         <HowItWorksSection />
         <DarkPremiumSection />
+        <SecondaryFeatureGrid />
         <WorkflowSection />
-        <DifferenceSection />
         <ParentPortalSection />
+        <MetricsSection />
         <PricingSection />
         <FinalCtaSection />
       </main>

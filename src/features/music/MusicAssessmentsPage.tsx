@@ -34,7 +34,7 @@ export const MusicAssessmentsPage = () => {
                       {new Date(assessment.assessmentDate).toLocaleDateString()}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 capitalize">
-                      {assessment.assessmentType.replace('_', ' ')}
+                      {(assessment.assessmentType || '').replace('_', ' ')}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900">
                       {assessment.overallScore !== undefined ? `${assessment.overallScore} / 10` : '-'}

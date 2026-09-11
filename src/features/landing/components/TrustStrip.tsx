@@ -12,7 +12,7 @@ export const TrustStrip: React.FC = () => {
   ];
 
   return (
-    <section className="py-12 border-b border-slate-200 bg-white overflow-hidden">
+    <section className="py-12 border-b border-landing-border bg-landing-surface overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <FadeIn>
           <p className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-8">
@@ -22,7 +22,7 @@ export const TrustStrip: React.FC = () => {
             {categories.map((category) => (
               <div 
                 key={category}
-                className="text-lg md:text-xl font-display font-bold text-slate-800"
+                className="text-lg md:text-xl font-display font-bold text-landing-text-primary"
               >
                 {category}
               </div>

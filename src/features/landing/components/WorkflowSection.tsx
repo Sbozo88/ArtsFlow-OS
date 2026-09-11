@@ -14,13 +14,13 @@ export const WorkflowSection: React.FC = () => {
   ];
 
   return (
-    <section className="py-24 bg-white overflow-hidden">
+    <section className="py-24 bg-landing-surface overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <FadeIn>
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 md:gap-2 w-full">
             {steps.map((step, index) => (
               <React.Fragment key={step}>
-                <div className="flex-1 min-w-[120px] bg-slate-50 border border-slate-200 rounded-2xl py-4 px-6 text-center font-bold text-slate-700 shadow-sm whitespace-nowrap">
+                <div className="flex-1 min-w-[120px] bg-landing-bg border border-landing-border rounded-2xl py-4 px-6 text-center font-bold text-slate-700 shadow-sm whitespace-nowrap">
                   {step}
                 </div>
                 {index < steps.length - 1 && (

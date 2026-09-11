@@ -29,7 +29,7 @@ export const DocumentsOverviewPage: React.FC = () => {
     if (typeFilter !== 'all' && doc.documentType !== typeFilter) return false;
     if (searchTerm.trim()) {
       const q = searchTerm.toLowerCase();
-      const matchName = doc.name.toLowerCase().includes(q);
+      const matchName = (doc.name || '').toLowerCase().includes(q);
       const matchFile = doc.fileName?.toLowerCase().includes(q);
       const matchNotes = doc.notes?.toLowerCase().includes(q);
       if (!matchName && !matchFile && !matchNotes) return false;

@@ -26,12 +26,12 @@ export const HowItWorksSection: React.FC = () => {
   ];
 
   return (
-    <section id="how-it-works" className="py-24 bg-white">
+    <section id="how-it-works" className="py-24 bg-landing-surface">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <FadeIn>
-            <h2 className="text-sm font-bold text-blue-600 uppercase tracking-widest mb-3">How It Works</h2>
-            <h3 className="text-4xl font-display font-bold text-slate-900 tracking-tight">
+            <h2 className="text-sm font-bold text-landing-accent-blue uppercase tracking-widest mb-3">How It Works</h2>
+            <h3 className="text-4xl font-display font-bold text-landing-text-primary tracking-tight">
               Four steps to a better-run academy.
             </h3>
           </FadeIn>
@@ -45,12 +45,12 @@ export const HowItWorksSection: React.FC = () => {
                 <div className="hidden lg:block absolute top-8 left-[60%] w-[80%] h-[1px] bg-slate-200 -z-10"></div>
               )}
               
-              <div className="bg-white p-8 rounded-[24px] border border-slate-200 shadow-sm h-full flex flex-col items-start relative z-10">
-                <div className="w-16 h-16 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center text-xl font-black text-slate-300 mb-6 font-display">
+              <div className="bg-landing-surface p-8 rounded-[24px] border border-landing-border shadow-sm h-full flex flex-col items-start relative z-10">
+                <div className="w-16 h-16 rounded-full bg-landing-bg border border-landing-border flex items-center justify-center text-xl font-black text-slate-300 mb-6 font-display">
                   {step.number}
                 </div>
-                <h4 className="text-lg font-bold text-slate-900 mb-3">{step.title}</h4>
-                <p className="text-slate-600 text-sm leading-relaxed">{step.description}</p>
+                <h4 className="text-lg font-bold text-landing-text-primary mb-3">{step.title}</h4>
+                <p className="text-landing-text-secondary text-sm leading-relaxed">{step.description}</p>
               </div>
             </FadeIn>
           ))}

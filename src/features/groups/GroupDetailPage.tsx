@@ -27,11 +27,11 @@ export const GroupDetailPage: React.FC = () => {
 
   const activeEnrolments = enrolments.filter(e => e.enrolmentStatus === 'active');
   const upcomingSessions = sessions
-    .filter(s => s.sessionStatus === 'scheduled')
-    .sort((a, b) => a.date.localeCompare(b.date));
+    .filter(s => s.groupId === group.id && s.sessionStatus === 'scheduled')
+    .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
   const pastSessions = sessions
-    .filter(s => s.sessionStatus === 'completed')
-    .sort((a, b) => b.date.localeCompare(a.date));
+    .filter(s => s.groupId === group.id && s.sessionStatus === 'completed')
+    .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
   return (
     <div className="space-y-6 max-w-4xl">

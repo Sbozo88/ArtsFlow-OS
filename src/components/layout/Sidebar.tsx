@@ -369,12 +369,12 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onMobileClose
         />
       )}
 
-      {/* Sidebar */}
+      {/* Desktop Sidebar */}
       <aside
         className={cn(
-          'fixed top-0 left-0 z-50 h-screen bg-slate-900 text-slate-300 flex flex-col transition-all duration-200',
+          'z-30 bg-slate-900/95 text-slate-300 flex-col transition-all duration-200 border border-slate-700/50 shadow-xl backdrop-blur-md',
           // Desktop
-          'hidden lg:flex',
+          'hidden lg:flex md:rounded-[24px] h-full overflow-hidden shrink-0',
           collapsed ? 'w-[68px]' : 'w-64',
         )}
       >

@@ -19,8 +19,8 @@ export const AttendancePage: React.FC = () => {
   const today = new Date().toISOString().split('T')[0];
   const todaySessions = sessions.filter(s => s.date === today && s.sessionStatus !== 'cancelled');
   const upcomingSessions = sessions
-    .filter(s => s.date >= today && s.sessionStatus === 'scheduled')
-    .sort((a, b) => a.date.localeCompare(b.date) || a.startTime.localeCompare(b.startTime))
+    .filter(s => s.sessionStatus === 'scheduled' && (s.date || '') >= today)
+    .sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.startTime || '').localeCompare(b.startTime || ''))
     .slice(0, 10);
 
   const openFollowUps = followUps.filter(f => f.followUpStatus === 'open' || f.followUpStatus === 'in_progress');

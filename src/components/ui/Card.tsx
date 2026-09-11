@@ -9,7 +9,7 @@ export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 export const Card: React.FC<CardProps> = ({ className, noPadding, children, ...props }) => (
   <div
     className={cn(
-      'bg-white rounded-xl shadow-sm border border-slate-200',
+      'bg-white/90 backdrop-blur-md rounded-2xl shadow-sm border border-slate-200/60',
       !noPadding && 'p-6',
       className
     )}

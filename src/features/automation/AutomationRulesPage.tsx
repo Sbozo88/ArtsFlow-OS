@@ -49,7 +49,7 @@ export function AutomationRulesPage() {
     if (selectedStatus !== 'all' && r.ruleStatus !== selectedStatus) return false;
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
-      return r.name.toLowerCase().includes(q) || (r.description && r.description.toLowerCase().includes(q));
+      return (r.name || '').toLowerCase().includes(q) || (r.description && r.description.toLowerCase().includes(q));
     }
     return true;
   });

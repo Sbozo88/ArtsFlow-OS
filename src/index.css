@@ -14,6 +14,17 @@
   --color-platform-secondary: #F2F0EA;
   --color-platform-dark: #292929;
   --color-platform-accent: #FBBF24;
+
+  /* ArtsFlow Public Landing Page Theme */
+  --color-landing-bg: #F7F8FA;
+  --color-landing-surface: #FFFFFF;
+  --color-landing-text-primary: #111827;
+  --color-landing-text-secondary: #667085;
+  --color-landing-border: #E5E7EB;
+  --color-landing-accent-blue: #2563EB;
+  --color-landing-accent-teal: #14B8A6;
+  --color-landing-dark-island: #0B1220;
+  --color-landing-dark-surface: #111827;
 }
 
 @layer base {

@@ -20,7 +20,7 @@ export const StatCard: React.FC<StatCardProps> = ({
 }) => (
   <div
     className={cn(
-      'bg-white rounded-xl p-5 shadow-sm border border-slate-200 flex items-start gap-4 transition-shadow hover:shadow-md',
+      'bg-white/80 backdrop-blur-md rounded-2xl p-5 shadow-sm border border-slate-200/60 flex items-start gap-4 transition-all duration-300 hover:shadow-lg hover:-translate-y-1 hover:bg-white hover:border-slate-300/60 cursor-default group',
       className
     )}
   >

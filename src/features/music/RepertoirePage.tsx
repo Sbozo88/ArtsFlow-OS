@@ -6,7 +6,7 @@ export const RepertoirePage = () => {
   const [searchTerm, setSearchTerm] = useState('');
 
   const filteredRepertoire = repertoire.filter(r => 
-    r.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    (r.title || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
     (r.composer && r.composer.toLowerCase().includes(searchTerm.toLowerCase()))
   );
 

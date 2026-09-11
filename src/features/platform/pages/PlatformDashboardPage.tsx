@@ -443,7 +443,7 @@ export const PlatformDashboardPage: React.FC = () => {
                         <td className="py-4 pr-4">
                           <div className="flex items-center gap-3">
                             <div className="w-8 h-8 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center font-bold text-xs">
-                              {org.name.substring(0, 2).toUpperCase()}
+                              {(org.name || '??').substring(0, 2).toUpperCase()}
                             </div>
                             <span className="text-sm font-semibold text-slate-900">{org.name}</span>
                           </div>

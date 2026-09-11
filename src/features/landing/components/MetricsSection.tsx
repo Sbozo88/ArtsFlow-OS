@@ -42,53 +42,53 @@ const CountUp: React.FC<{ end: number; duration?: number; suffix?: string; prefi
 
 export const MetricsSection: React.FC = () => {
   return (
-    <section className="py-24 bg-[#F7F8FA] border-t border-slate-200">
+    <section className="py-24 bg-landing-bg border-t border-landing-border">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col-reverse lg:flex-row gap-16 items-center">
           
           <div className="lg:w-1/2 grid grid-cols-2 gap-4 w-full">
-            <FadeIn delay={100} className="bg-white p-8 rounded-[24px] border border-slate-200 shadow-sm flex flex-col justify-center items-center text-center">
-              <div className="text-4xl md:text-5xl font-black text-slate-900 mb-2">
+            <FadeIn delay={100} className="bg-landing-surface p-8 rounded-[24px] border border-landing-border shadow-sm flex flex-col justify-center items-center text-center">
+              <div className="text-4xl md:text-5xl font-black text-landing-text-primary mb-2">
                 <CountUp end={100} />
               </div>
-              <div className="text-sm font-medium text-slate-500">Starter learner capacity</div>
+              <div className="text-sm font-medium text-landing-text-secondary">Starter learner capacity</div>
             </FadeIn>
             
-            <FadeIn delay={200} className="bg-white p-8 rounded-[24px] border border-slate-200 shadow-sm flex flex-col justify-center items-center text-center">
-              <div className="text-4xl md:text-5xl font-black text-slate-900 mb-2">
+            <FadeIn delay={200} className="bg-landing-surface p-8 rounded-[24px] border border-landing-border shadow-sm flex flex-col justify-center items-center text-center">
+              <div className="text-4xl md:text-5xl font-black text-landing-text-primary mb-2">
                 <CountUp end={500} />
               </div>
-              <div className="text-sm font-medium text-slate-500">Professional learner capacity</div>
+              <div className="text-sm font-medium text-landing-text-secondary">Professional learner capacity</div>
             </FadeIn>
             
-            <FadeIn delay={300} className="bg-white p-8 rounded-[24px] border border-slate-200 shadow-sm flex flex-col justify-center items-center text-center">
-              <div className="text-4xl md:text-5xl font-black text-slate-900 mb-2">
+            <FadeIn delay={300} className="bg-landing-surface p-8 rounded-[24px] border border-landing-border shadow-sm flex flex-col justify-center items-center text-center">
+              <div className="text-4xl md:text-5xl font-black text-landing-text-primary mb-2">
                 <CountUp end={14} />
               </div>
-              <div className="text-sm font-medium text-slate-500">Day Professional trial</div>
+              <div className="text-sm font-medium text-landing-text-secondary">Day Professional trial</div>
             </FadeIn>
             
-            <FadeIn delay={400} className="bg-white p-8 rounded-[24px] border border-slate-200 shadow-sm flex flex-col justify-center items-center text-center">
-              <div className="text-4xl md:text-5xl font-black text-blue-600 mb-2">
+            <FadeIn delay={400} className="bg-landing-surface p-8 rounded-[24px] border border-landing-border shadow-sm flex flex-col justify-center items-center text-center">
+              <div className="text-4xl md:text-5xl font-black text-landing-accent-blue mb-2">
                 <CountUp end={2} />
               </div>
-              <div className="text-sm font-medium text-slate-500">Commercial plans</div>
+              <div className="text-sm font-medium text-landing-text-secondary">Commercial plans</div>
             </FadeIn>
           </div>
 
           <div className="lg:w-1/2">
             <FadeIn>
-              <h3 className="text-4xl md:text-5xl font-display font-bold text-slate-900 tracking-tight mb-6">
+              <h3 className="text-4xl md:text-5xl font-display font-bold text-landing-text-primary tracking-tight mb-6">
                 Designed to grow<br />with your programme.
               </h3>
-              <p className="text-lg text-slate-600 mb-10">
+              <p className="text-lg text-landing-text-secondary mb-10">
                 Start small and expand your operations without changing systems.
               </p>
               <div className="flex gap-4">
-                <Link to="/pricing" className="px-6 py-3 rounded-full text-base font-semibold text-white bg-slate-900 hover:bg-slate-800 transition-colors">
+                <Link to="/pricing" className="px-6 py-3 rounded-full text-base font-semibold text-white bg-landing-dark-island hover:bg-landing-dark-surface transition-colors">
                   View Pricing
                 </Link>
-                <Link to="/start-trial" className="px-6 py-3 rounded-full text-base font-semibold text-slate-900 bg-white border border-slate-200 hover:bg-slate-50 transition-colors">
+                <Link to="/start-trial" className="px-6 py-3 rounded-full text-base font-semibold text-landing-text-primary bg-landing-surface border border-landing-border hover:bg-landing-bg transition-colors">
                   Start Free Trial
                 </Link>
               </div>
