@@ -17,53 +17,66 @@ service cloud.firestore {
       return get(userPath()).data;
     }
 
-    function role() {
-      return hasUserProfile()
-        && (!('status' in userProfile()) || userProfile().status == 'active')
-        ? userProfile().role
-        : null;
+    // Tenant authority is always resolved from the actor's deterministic
+    // organisation membership. The legacy role and organisation fields on a
+    // user profile are not authorization inputs.
+    function membershipId(orgId) {
+      return 'mem_' + request.auth.uid + '_' + orgId;
     }
 
-    function organisationId() {
-      return hasUserProfile() ? userProfile().organisationId : null;
+    function membershipPath(orgId) {
+      return /databases/$(database)/documents/organisationMemberships/$(membershipId(orgId));
     }
 
-    function isInternal() {
-      return role() in [
-        'super_admin', 'organisation_admin', 'programme_director',
+    function hasActiveMembership(orgId) {
+      return signedIn()
+        && exists(membershipPath(orgId))
+        && get(membershipPath(orgId)).data.userId == request.auth.uid
+        && get(membershipPath(orgId)).data.organisationId == orgId
+        && get(membershipPath(orgId)).data.membershipStatus == 'active'
+        && get(membershipPath(orgId)).data.status == 'active';
+    }
+
+    function roleFor(orgId) {
+      return hasActiveMembership(orgId) ? get(membershipPath(orgId)).data.role : null;
+    }
+
+    function isInternalFor(orgId) {
+      return roleFor(orgId) in [
+        'organisation_admin', 'programme_director',
         'finance', 'teacher', 'viewer'
       ];
     }
 
     function isPlatformAdmin() {
       return signedIn() && (
-        role() == 'super_admin' ||
+        ('platform_role' in request.auth.token && request.auth.token.platform_role == 'super_admin') ||
         (hasUserProfile() && 'platformRole' in userProfile() && userProfile().platformRole == 'super_admin')
       );
     }
 
-    function isAdmin() {
-      return role() in ['super_admin', 'organisation_admin'];
+    function isAdminFor(orgId) {
+      return roleFor(orgId) == 'organisation_admin';
     }
 
-    function isProgrammeManager() {
-      return role() in ['super_admin', 'organisation_admin', 'programme_director'];
+    function isProgrammeManagerFor(orgId) {
+      return roleFor(orgId) in ['organisation_admin', 'programme_director'];
     }
 
-    function isTeacher() {
-      return role() in ['super_admin', 'organisation_admin', 'programme_director', 'teacher'];
+    function isTeacherFor(orgId) {
+      return roleFor(orgId) in ['organisation_admin', 'programme_director', 'teacher'];
     }
 
-    function isFinance() {
-      return role() in ['super_admin', 'organisation_admin', 'finance'];
+    function isFinanceFor(orgId) {
+      return roleFor(orgId) in ['organisation_admin', 'finance'];
     }
 
-    function isViewer() {
-      return isInternal();
+    function isViewerFor(orgId) {
+      return isInternalFor(orgId);
     }
 
     function sameOrganisation(orgId) {
-      return isInternal() && organisationId() == orgId;
+      return isInternalFor(orgId);
     }
 
     function validStatus(value) {
@@ -121,22 +134,22 @@ service cloud.firestore {
       return name == 'staff';
     }
 
-    function canReadAttendanceOrEvents() {
-      return role() in [
-        'super_admin', 'organisation_admin', 'programme_director', 'teacher', 'viewer'
+    function canReadAttendanceOrEvents(orgId) {
+      return roleFor(orgId) in [
+        'organisation_admin', 'programme_director', 'teacher', 'viewer'
       ];
     }
 
-    function canReadStaff() {
-      return role() in ['super_admin', 'organisation_admin', 'programme_director', 'viewer'];
+    function canReadStaff(orgId) {
+      return roleFor(orgId) in ['organisation_admin', 'programme_director', 'viewer'];
     }
 
-    function canReadSettings() {
-      return role() in ['super_admin', 'organisation_admin', 'programme_director', 'finance', 'viewer'];
+    function canReadSettings(orgId) {
+      return roleFor(orgId) in ['organisation_admin', 'programme_director', 'finance', 'viewer'];
     }
 
-    function archiveAuthorityPreserved() {
-      return request.resource.data.status == resource.data.status || isAdmin();
+    function archiveAuthorityPreserved(orgId) {
+      return request.resource.data.status == resource.data.status || isAdminFor(orgId);
     }
 
     function isAttendanceCollection(name) {
@@ -197,7 +210,7 @@ service cloud.firestore {
 
     match /users/{userId} {
       allow get: if signedIn() && request.auth.uid == userId;
-      allow list: if isAdmin() || isPlatformAdmin();
+      allow list: if isPlatformAdmin();
       allow create: if signedIn()
         && request.auth.uid == userId
         && request.resource.data.keys().hasOnly([
@@ -212,16 +225,23 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'email', 'displayName'
         ]);
-      allow update: if isAdmin()
-        && resource.data.organisationId == organisationId()
-        && request.resource.data.organisationId == resource.data.organisationId
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'email', 'displayName', 'role', 'status'
+      allow delete: if false;
+    }
+
+    match /userPreferences/{userId} {
+      allow get: if signedIn() && request.auth.uid == userId;
+      allow list: if false;
+      allow create, update: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly([
+          'id', 'userId', 'lastActiveOrganisationId', 'updatedAt'
         ])
-        && request.resource.data.role in [
-          'organisation_admin', 'programme_director', 'finance', 'teacher', 'viewer'
-        ]
-        && request.resource.data.status in ['active', 'disabled'];
+        && request.resource.data.id == request.auth.uid
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.lastActiveOrganisationId is string
+        && request.resource.data.lastActiveOrganisationId.size() <= 60
+        && request.resource.data.updatedAt is string
+        && hasActiveMembership(request.resource.data.lastActiveOrganisationId);
       allow delete: if false;
     }
 
@@ -249,7 +269,7 @@ service cloud.firestore {
           && (!('billingMode' in request.resource.data) || request.resource.data.billingMode == 'manual')
           && validNewBaseRecord(orgId));
       allow update: if isPlatformAdmin()
-        || (sameOrganisation(orgId) && isAdmin() && validBaseRecordUpdate()
+        || (sameOrganisation(orgId) && isAdminFor(orgId) && validBaseRecordUpdate()
             && !request.resource.data.diff(resource.data).affectedKeys().hasAny([
               'assignedPlanId', 'tenantStatus', 'suspensionReason', 'restrictionReason'
             ]));
@@ -257,10 +277,10 @@ service cloud.firestore {
     }
 
     match /organisationSettings/{orgId} {
-      allow read: if sameOrganisation(orgId) && isViewer();
+      allow read: if sameOrganisation(orgId) && isViewerFor(orgId);
       allow create: if isPlatformAdmin() || (
         sameOrganisation(orgId)
-        && isAdmin()
+        && isAdminFor(orgId)
         && request.resource.data.organisationId == orgId
       ) || (
         signedIn()
@@ -268,30 +288,28 @@ service cloud.firestore {
         && request.resource.data.organisationId == orgId
       );
       allow update: if sameOrganisation(orgId)
-        && isAdmin()
+        && isAdminFor(orgId)
         && request.resource.data.organisationId == resource.data.organisationId;
       allow delete: if false;
     }
 
     match /auditLogs/{docId} {
-      allow read: if (inOrganisationOnRead() && isAdmin()) || isPlatformAdmin();
-      allow create: if (inOrganisationOnCreate(docId) && isInternal()) || isPlatformAdmin();
+      allow read: if (inOrganisationOnRead() && isAdminFor(resource.data.organisationId)) || isPlatformAdmin();
+      allow create: if (inOrganisationOnCreate(docId) && isInternalFor(request.resource.data.organisationId)) || isPlatformAdmin();
       allow update, delete: if false;
     }
 
     match /invoiceCounters/{counterId} {
-      allow get: if isFinance() && resource.data.organisationId == organisationId();
+      allow get: if isFinanceFor(resource.data.organisationId);
       allow list: if false;
-      allow create: if isFinance()
+      allow create: if isFinanceFor(request.resource.data.organisationId)
         && request.resource.data.keys().hasOnly([
           'organisationId', 'year', 'currentSequence', 'updatedAt'
         ])
-        && request.resource.data.organisationId == organisationId()
         && request.resource.data.year is int
         && request.resource.data.currentSequence == 1
         && request.resource.data.updatedAt is string;
-      allow update: if isFinance()
-        && resource.data.organisationId == organisationId()
+      allow update: if isFinanceFor(resource.data.organisationId)
         && request.resource.data.organisationId == resource.data.organisationId
         && request.resource.data.year == resource.data.year
         && request.resource.data.currentSequence == resource.data.currentSequence + 1
@@ -303,18 +321,16 @@ service cloud.firestore {
     }
 
     match /paymentCounters/{counterId} {
-      allow get: if isFinance() && resource.data.organisationId == organisationId();
+      allow get: if isFinanceFor(resource.data.organisationId);
       allow list: if false;
-      allow create: if isFinance()
+      allow create: if isFinanceFor(request.resource.data.organisationId)
         && request.resource.data.keys().hasOnly([
           'organisationId', 'year', 'currentSequence', 'updatedAt'
         ])
-        && request.resource.data.organisationId == organisationId()
         && request.resource.data.year is int
         && request.resource.data.currentSequence == 1
         && request.resource.data.updatedAt is string;
-      allow update: if isFinance()
-        && resource.data.organisationId == organisationId()
+      allow update: if isFinanceFor(resource.data.organisationId)
         && request.resource.data.organisationId == resource.data.organisationId
         && request.resource.data.year == resource.data.year
         && request.resource.data.currentSequence == resource.data.currentSequence + 1
@@ -328,12 +344,12 @@ service cloud.firestore {
     match /organisationMemberships/{membershipId} {
       allow read: if signedIn() && (
         resource.data.userId == request.auth.uid ||
-        (inOrganisationOnRead() && canReadSettings()) ||
+        (inOrganisationOnRead() && canReadSettings(resource.data.organisationId)) ||
         isPlatformAdmin()
       );
       allow create: if isPlatformAdmin() || (
         inOrganisationOnCreate(membershipId)
-        && isAdmin()
+        && isAdminFor(request.resource.data.organisationId)
         && request.resource.data.role != 'super_admin'
         && request.resource.data.userId is string
       ) || (
@@ -346,7 +362,7 @@ service cloud.firestore {
       );
       allow update: if isPlatformAdmin() || (
         inOrganisationOnUpdate()
-        && isAdmin()
+        && isAdminFor(resource.data.organisationId)
         && request.resource.data.role != 'super_admin'
       );
       allow delete: if false;
@@ -402,7 +418,7 @@ service cloud.firestore {
       allow read: if isPlatformAdmin() || (signedIn() && sameOrganisation(resource.data.organisationId));
       allow create: if isPlatformAdmin() || (
         signedIn() &&
-        role() == 'organisation_admin' &&
+        isAdminFor(request.resource.data.organisationId) &&
         sameOrganisation(request.resource.data.organisationId)
       );
       allow update, delete: if isPlatformAdmin();
@@ -418,7 +434,7 @@ service cloud.firestore {
       allow read: if isPlatformAdmin() || (signedIn() && sameOrganisation(resource.data.organisationId));
       allow create: if isPlatformAdmin() || (
         signedIn() &&
-        role() == 'organisation_admin' &&
+        isAdminFor(request.resource.data.organisationId) &&
         sameOrganisation(request.resource.data.organisationId)
       ) || (
         signedIn() &&
@@ -426,7 +442,7 @@ service cloud.firestore {
       );
       allow update: if isPlatformAdmin() || (
         signedIn() &&
-        role() == 'organisation_admin' &&
+        isAdminFor(resource.data.organisationId) &&
         sameOrganisation(resource.data.organisationId) &&
         request.resource.data.organisationId == resource.data.organisationId
       ) || (
@@ -461,85 +477,87 @@ service cloud.firestore {
     // SaaS v1.1 Founding Pilot: Customer Feedback (Tenant submit/read own, Platform Admin manage all)
     match /customerFeedback/{feedbackId} {
       allow read: if isPlatformAdmin() || (signedIn() && sameOrganisation(resource.data.organisationId));
-      allow create: if signedIn() && sameOrganisation(request.resource.data.organisationId) && isInternal();
+      allow create: if signedIn()
+        && sameOrganisation(request.resource.data.organisationId)
+        && isInternalFor(request.resource.data.organisationId);
       allow update: if isPlatformAdmin();
       allow delete: if false;
     }
 
     match /{collectionName}/{docId} {
       allow read: if isPeopleCollection(collectionName)
-        && inOrganisationOnRead() && isViewer();
+        && inOrganisationOnRead() && isViewerFor(resource.data.organisationId);
       allow create: if isPeopleCollection(collectionName)
-        && isProgrammeManager() && inOrganisationOnCreate(docId);
+        && isProgrammeManagerFor(request.resource.data.organisationId) && inOrganisationOnCreate(docId);
       allow update: if isPeopleCollection(collectionName)
-        && isProgrammeManager() && inOrganisationOnUpdate()
-        && archiveAuthorityPreserved();
+        && isProgrammeManagerFor(resource.data.organisationId) && inOrganisationOnUpdate()
+        && archiveAuthorityPreserved(resource.data.organisationId);
 
       allow read: if isStaffCollection(collectionName)
-        && inOrganisationOnRead() && canReadStaff();
+        && inOrganisationOnRead() && canReadStaff(resource.data.organisationId);
       allow create: if isStaffCollection(collectionName)
-        && isAdmin() && inOrganisationOnCreate(docId);
+        && isAdminFor(request.resource.data.organisationId) && inOrganisationOnCreate(docId);
       allow update: if isStaffCollection(collectionName)
-        && isAdmin() && inOrganisationOnUpdate();
+        && isAdminFor(resource.data.organisationId) && inOrganisationOnUpdate();
 
       allow read: if isAttendanceCollection(collectionName)
-        && inOrganisationOnRead() && canReadAttendanceOrEvents();
+        && inOrganisationOnRead() && canReadAttendanceOrEvents(resource.data.organisationId);
       allow create: if isAttendanceCollection(collectionName)
-        && isTeacher() && inOrganisationOnCreate(docId);
+        && isTeacherFor(request.resource.data.organisationId) && inOrganisationOnCreate(docId);
       allow update: if isAttendanceCollection(collectionName)
-        && isTeacher() && inOrganisationOnUpdate();
+        && isTeacherFor(resource.data.organisationId) && inOrganisationOnUpdate();
 
       allow read: if isEventCollection(collectionName)
-        && inOrganisationOnRead() && canReadAttendanceOrEvents();
+        && inOrganisationOnRead() && canReadAttendanceOrEvents(resource.data.organisationId);
       allow create: if isEventCollection(collectionName)
-        && isProgrammeManager() && inOrganisationOnCreate(docId);
+        && isProgrammeManagerFor(request.resource.data.organisationId) && inOrganisationOnCreate(docId);
       allow update: if isEventCollection(collectionName)
-        && isProgrammeManager() && inOrganisationOnUpdate();
+        && isProgrammeManagerFor(resource.data.organisationId) && inOrganisationOnUpdate();
 
       allow read: if isFinanceCollection(collectionName)
         && inOrganisationOnRead()
-        && role() in ['super_admin', 'organisation_admin', 'finance', 'viewer'];
+        && roleFor(resource.data.organisationId) in ['organisation_admin', 'finance', 'viewer'];
       allow create: if isFinanceCollection(collectionName)
-        && isFinance() && inOrganisationOnCreate(docId);
+        && isFinanceFor(request.resource.data.organisationId) && inOrganisationOnCreate(docId);
       allow update: if isFinanceCollection(collectionName)
-        && isFinance() && inOrganisationOnUpdate();
+        && isFinanceFor(resource.data.organisationId) && inOrganisationOnUpdate();
 
       allow read: if isCommunicationCollection(collectionName)
-        && inOrganisationOnRead() && isViewer();
+        && inOrganisationOnRead() && isViewerFor(resource.data.organisationId);
       allow create: if isCommunicationCollection(collectionName)
-        && isTeacher() && inOrganisationOnCreate(docId);
+        && isTeacherFor(request.resource.data.organisationId) && inOrganisationOnCreate(docId);
       allow update: if isCommunicationCollection(collectionName)
-        && isTeacher() && inOrganisationOnUpdate();
+        && isTeacherFor(resource.data.organisationId) && inOrganisationOnUpdate();
 
       allow read: if isAutomationCollection(collectionName)
         && inOrganisationOnRead()
-        && role() in ['super_admin', 'organisation_admin', 'programme_director'];
+        && roleFor(resource.data.organisationId) in ['organisation_admin', 'programme_director'];
       allow create: if isAutomationCollection(collectionName)
-        && isAdmin() && inOrganisationOnCreate(docId);
+        && isAdminFor(request.resource.data.organisationId) && inOrganisationOnCreate(docId);
       allow update: if isAutomationCollection(collectionName)
-        && isAdmin() && inOrganisationOnUpdate();
+        && isAdminFor(resource.data.organisationId) && inOrganisationOnUpdate();
 
       allow read: if isWorkforceCollection(collectionName)
         && inOrganisationOnRead()
-        && role() in ['super_admin', 'organisation_admin', 'programme_director', 'viewer'];
+        && roleFor(resource.data.organisationId) in ['organisation_admin', 'programme_director', 'viewer'];
       allow create: if isWorkforceCollection(collectionName)
-        && isProgrammeManager() && inOrganisationOnCreate(docId);
+        && isProgrammeManagerFor(request.resource.data.organisationId) && inOrganisationOnCreate(docId);
       allow update: if isWorkforceCollection(collectionName)
-        && isProgrammeManager() && inOrganisationOnUpdate();
+        && isProgrammeManagerFor(resource.data.organisationId) && inOrganisationOnUpdate();
 
       allow read: if isSettingsCollection(collectionName)
-        && inOrganisationOnRead() && canReadSettings();
+        && inOrganisationOnRead() && canReadSettings(resource.data.organisationId);
       allow create: if isSettingsCollection(collectionName)
-        && isAdmin() && inOrganisationOnCreate(docId);
+        && isAdminFor(request.resource.data.organisationId) && inOrganisationOnCreate(docId);
       allow update: if isSettingsCollection(collectionName)
-        && isAdmin() && inOrganisationOnUpdate();
+        && isAdminFor(resource.data.organisationId) && inOrganisationOnUpdate();
 
       allow read: if isPortalCollection(collectionName)
-        && inOrganisationOnRead() && isAdmin();
+        && inOrganisationOnRead() && isAdminFor(resource.data.organisationId);
       allow create: if isPortalCollection(collectionName)
-        && isAdmin() && inOrganisationOnCreate(docId);
+        && isAdminFor(request.resource.data.organisationId) && inOrganisationOnCreate(docId);
       allow update: if isPortalCollection(collectionName)
-        && isAdmin() && inOrganisationOnUpdate();
+        && isAdminFor(resource.data.organisationId) && inOrganisationOnUpdate();
 
       allow delete: if false;
     }

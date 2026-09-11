@@ -21,6 +21,22 @@ async function seedUsers() {
       db.doc('users/finance-a').set({ organisationId: 'org-a', role: 'finance' }),
       db.doc('users/admin-b').set({ organisationId: 'org-b', role: 'organisation_admin' }),
       db.doc('users/guardian-a').set({ organisationId: 'org-a', role: 'guardian' }),
+      db.doc('organisationMemberships/mem_admin-a_org-a').set({
+        id: 'mem_admin-a_org-a', organisationId: 'org-a', userId: 'admin-a',
+        role: 'organisation_admin', membershipStatus: 'active', status: 'active',
+      }),
+      db.doc('organisationMemberships/mem_teacher-a_org-a').set({
+        id: 'mem_teacher-a_org-a', organisationId: 'org-a', userId: 'teacher-a',
+        role: 'teacher', membershipStatus: 'active', status: 'active',
+      }),
+      db.doc('organisationMemberships/mem_finance-a_org-a').set({
+        id: 'mem_finance-a_org-a', organisationId: 'org-a', userId: 'finance-a',
+        role: 'finance', membershipStatus: 'active', status: 'active',
+      }),
+      db.doc('organisationMemberships/mem_admin-b_org-b').set({
+        id: 'mem_admin-b_org-b', organisationId: 'org-b', userId: 'admin-b',
+        role: 'organisation_admin', membershipStatus: 'active', status: 'active',
+      }),
     ]);
   });
 }
@@ -97,5 +113,22 @@ describe('Storage tenant, role, path, and content boundaries', () => {
     await assertSucceeds(file('admin-a', path).getMetadata());
     await assertFails(file('teacher-a', path).getMetadata());
     await assertFails(file('admin-b', path).getMetadata());
+  });
+
+  it('authorizes storage from active membership rather than legacy profile fields', async () => {
+    await seedUsers();
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      const db = context.firestore();
+      await db.doc('users/multi-user').set({ organisationId: 'org-a', role: 'viewer', status: 'active' });
+      await db.doc('organisationMemberships/mem_multi-user_org-b').set({
+        id: 'mem_multi-user_org-b', organisationId: 'org-b', userId: 'multi-user',
+        role: 'teacher', membershipStatus: 'active', status: 'active',
+      });
+    });
+
+    await assertSucceeds(file('multi-user', 'organisations/org-b/documents/doc-1/v1/member.pdf')
+      .putString('member', 'raw', { contentType: 'application/pdf' }));
+    await assertFails(file('multi-user', 'organisations/org-a/documents/doc-1/v1/legacy.pdf')
+      .putString('legacy', 'raw', { contentType: 'application/pdf' }));
   });
 });

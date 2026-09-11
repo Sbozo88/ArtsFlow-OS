@@ -117,10 +117,7 @@ export const permissionService = {
       // Platform permissions require platformRole === 'super_admin' or user.role === 'super_admin'
       const isPlatformPerm = PLATFORM_PERMISSIONS.includes(targetPermission as PlatformPermission);
       if (isPlatformPerm) {
-        return (
-          ctx.user?.platformRole === 'super_admin' ||
-          ctx.user?.role === 'super_admin'
-        );
+        return ctx.user?.platformRole === 'super_admin';
       }
 
       // If evaluating membership in organisation context:
@@ -153,10 +150,7 @@ export const permissionService = {
     // Platform permissions require super_admin
     const isPlatformPerm = PLATFORM_PERMISSIONS.includes(legacyPermission as PlatformPermission);
     if (isPlatformPerm) {
-      return (
-        user.platformRole === 'super_admin' ||
-        user.role === 'super_admin'
-      );
+      return user.platformRole === 'super_admin';
     }
 
     if (!user.role) return false;

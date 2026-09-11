@@ -5,34 +5,44 @@ service firebase.storage {
       return request.auth != null;
     }
 
-    function userProfile() {
-      return firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data;
+    function membershipId(orgId) {
+      return 'mem_' + request.auth.uid + '_' + orgId;
     }
 
-    function role() {
+    function membershipPath(orgId) {
+      return /databases/(default)/documents/organisationMemberships/$(membershipId(orgId));
+    }
+
+    function hasActiveMembership(orgId) {
       return signedIn()
-        && (!('status' in userProfile()) || userProfile().status == 'active')
-        ? userProfile().role
+        && firestore.exists(membershipPath(orgId))
+        && firestore.get(membershipPath(orgId)).data.userId == request.auth.uid
+        && firestore.get(membershipPath(orgId)).data.organisationId == orgId
+        && firestore.get(membershipPath(orgId)).data.membershipStatus == 'active'
+        && firestore.get(membershipPath(orgId)).data.status == 'active';
+    }
+
+    function roleFor(orgId) {
+      return hasActiveMembership(orgId)
+        ? firestore.get(membershipPath(orgId)).data.role
         : null;
     }
 
     function inOrganisation(orgId) {
-      return signedIn()
-        && userProfile().organisationId == orgId
-        && role() in [
-          'super_admin', 'organisation_admin', 'programme_director',
+      return roleFor(orgId) in [
+          'organisation_admin', 'programme_director',
           'finance', 'teacher', 'viewer'
         ];
     }
 
     function canManageDocuments(orgId) {
       return inOrganisation(orgId)
-        && role() in ['super_admin', 'organisation_admin', 'programme_director', 'teacher'];
+        && roleFor(orgId) in ['organisation_admin', 'programme_director', 'teacher'];
     }
 
     function canManageBranding(orgId) {
       return inOrganisation(orgId)
-        && role() in ['super_admin', 'organisation_admin'];
+        && roleFor(orgId) == 'organisation_admin';
     }
 
     function safeDocumentUpload() {
@@ -83,7 +93,7 @@ service firebase.storage {
 
     match /organisations/{orgId}/exports/{fileName} {
       allow read: if inOrganisation(orgId)
-        && role() in ['super_admin', 'organisation_admin'];
+        && roleFor(orgId) == 'organisation_admin';
       allow write: if false;
     }
 

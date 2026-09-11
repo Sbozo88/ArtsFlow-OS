@@ -136,6 +136,13 @@ describe('SaaS 1B — Platform Super Admin Console & Tenant Lifecycle Suite', ()
         permission: 'platform.organisations.read'
       })).toBe(false);
     });
+
+    it('does not treat a legacy tenant super_admin role as platform authority', () => {
+      expect(permissionService.can({
+        user: { uid: 'legacy-tenant-admin', role: 'super_admin' },
+        permission: 'platform.organisations.read'
+      })).toBe(false);
+    });
   });
 
   describe('2. Tenant Lifecycle State Machine', () => {

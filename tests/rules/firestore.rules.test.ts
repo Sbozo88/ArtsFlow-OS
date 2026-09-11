@@ -57,14 +57,21 @@ async function seed() {
   await testEnv.withSecurityRulesDisabled(async (context) => {
     const db = context.firestore();
     await Promise.all([
-      db.doc('users/super-admin').set({ email: 'super@test.org', role: 'super_admin', status: 'active' }),
+      db.doc('users/super-admin').set({ email: 'super@test.org', role: 'super_admin', status: 'active', platformRole: 'super_admin' }),
       db.doc('users/admin-a').set(user('org-a', 'organisation_admin')),
+      db.doc('organisationMemberships/mem_admin-a_org-a').set(record('mem_admin-a_org-a', 'org-a', 'admin-a', { userId: 'admin-a', role: 'organisation_admin', membershipStatus: 'active' })),
       db.doc('users/admin-b').set(user('org-b', 'organisation_admin')),
+      db.doc('organisationMemberships/mem_admin-b_org-b').set(record('mem_admin-b_org-b', 'org-b', 'admin-b', { userId: 'admin-b', role: 'organisation_admin', membershipStatus: 'active' })),
       db.doc('users/teacher-a').set(user('org-a', 'teacher')),
+      db.doc('organisationMemberships/mem_teacher-a_org-a').set(record('mem_teacher-a_org-a', 'org-a', 'admin-a', { userId: 'teacher-a', role: 'teacher', membershipStatus: 'active' })),
       db.doc('users/finance-a').set(user('org-a', 'finance')),
+      db.doc('organisationMemberships/mem_finance-a_org-a').set(record('mem_finance-a_org-a', 'org-a', 'admin-a', { userId: 'finance-a', role: 'finance', membershipStatus: 'active' })),
       db.doc('users/viewer-a').set(user('org-a', 'viewer')),
+      db.doc('organisationMemberships/mem_viewer-a_org-a').set(record('mem_viewer-a_org-a', 'org-a', 'admin-a', { userId: 'viewer-a', role: 'viewer', membershipStatus: 'active' })),
       db.doc('users/guardian-a').set({ ...user('org-a', 'guardian'), guardianId: 'guardian-1' }),
+      db.doc('organisationMemberships/mem_guardian-a_org-a').set(record('mem_guardian-a_org-a', 'org-a', 'admin-a', { userId: 'guardian-a', role: 'guardian', membershipStatus: 'active' })),
       db.doc('users/disabled-a').set({ ...user('org-a', 'teacher'), status: 'disabled' }),
+      db.doc('organisationMemberships/mem_disabled-a_org-a').set(record('mem_disabled-a_org-a', 'org-a', 'admin-a', { userId: 'disabled-a', role: 'teacher', membershipStatus: 'disabled' })),
       db.doc('learners/learner-a').set(record('learner-a', 'org-a', 'admin-a', { firstName: 'A' })),
       db.doc('learners/learner-b').set(record('learner-b', 'org-b', 'admin-b', { firstName: 'B' })),
       db.doc('invoices/invoice-a').set(record('invoice-a', 'org-a', 'admin-a', { total: 100 })),
@@ -144,11 +151,11 @@ describe('Firestore tenant and authority boundaries', () => {
     await seed();
     const db = testEnv.authenticatedContext('admin-a').firestore();
 
-    await assertSucceeds(db.doc('users/teacher-a').update({ role: 'viewer' }));
-    await assertSucceeds(db.doc('users/teacher-a').update({ status: 'disabled' }));
-    await assertFails(db.doc('users/teacher-a').update({ role: 'super_admin' }));
-    await assertFails(db.doc('users/admin-b').update({ role: 'viewer' }));
-    await assertFails(db.doc('users/teacher-a').update({ organisationId: 'org-b' }));
+    await assertSucceeds(db.doc('organisationMemberships/mem_teacher-a_org-a').update({ role: 'viewer' }));
+    await assertSucceeds(db.doc('organisationMemberships/mem_teacher-a_org-a').update({ membershipStatus: 'disabled' }));
+    await assertFails(db.doc('organisationMemberships/mem_teacher-a_org-a').update({ role: 'super_admin' }));
+    await assertFails(db.doc('organisationMemberships/mem_admin-b_org-b').update({ role: 'viewer' }));
+    await assertFails(db.doc('organisationMemberships/mem_teacher-a_org-a').update({ organisationId: 'org-b' }));
   });
 
   it('enforces permission groups for writes', async () => {
@@ -293,6 +300,74 @@ describe('Firestore tenant and authority boundaries', () => {
 
     // Cross-tenant read: Admin B cannot read org-a membership
     await assertFails(adminBDb.doc('organisationMemberships/mem-teacher-a').get());
+  });
+
+  it('uses active memberships rather than the legacy user organisation as tenant authority', async () => {
+    await seed();
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      const db = context.firestore();
+      await db.doc('users/multi-user').set(user('org-a', 'viewer'));
+      await db.doc('organisationMemberships/mem_multi-user_org-b').set(
+        record('mem_multi-user_org-b', 'org-b', 'admin-b', {
+          userId: 'multi-user',
+          email: 'multi@example.test',
+          role: 'finance',
+          membershipStatus: 'active',
+          joinedAt: NOW,
+        })
+      );
+      await db.doc('invoices/invoice-b-2').set(record('invoice-b-2', 'org-b', 'admin-b', { total: 200 }));
+    });
+
+    const db = testEnv.authenticatedContext('multi-user').firestore();
+    await assertSucceeds(db.doc('invoices/invoice-b-2').get());
+    await assertFails(db.doc('learners/learner-a').get());
+    await assertFails(db.doc('attendance/attendance-a').get());
+  });
+
+  it('denies inactive memberships and permits owner preference only for an active membership', async () => {
+    await seed();
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      const db = context.firestore();
+      await db.doc('users/switch-user').set(user('org-a', 'viewer'));
+      await db.doc('organisationMemberships/mem_switch-user_org-b').set(
+        record('mem_switch-user_org-b', 'org-b', 'admin-b', {
+          userId: 'switch-user',
+          email: 'switch@example.test',
+          role: 'teacher',
+          membershipStatus: 'disabled',
+          joinedAt: NOW,
+        })
+      );
+    });
+
+    const db = testEnv.authenticatedContext('switch-user').firestore();
+    await assertFails(db.doc('events/event-b').get());
+    await assertFails(db.doc('userPreferences/switch-user').set({
+      id: 'switch-user', userId: 'switch-user', lastActiveOrganisationId: 'org-b', updatedAt: NOW,
+    }));
+
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      await context.firestore().doc('organisationMemberships/mem_switch-user_org-b').update({ membershipStatus: 'active' });
+    });
+    await assertSucceeds(db.doc('userPreferences/switch-user').set({
+      id: 'switch-user', userId: 'switch-user', lastActiveOrganisationId: 'org-b', updatedAt: NOW,
+    }));
+    await assertFails(testEnv.authenticatedContext('admin-a').firestore().doc('userPreferences/switch-user').get());
+  });
+
+  it('keeps tenant super_admin and account email separate from platform authority', async () => {
+    await seed();
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      const db = context.firestore();
+      await db.doc('users/tenant-super').set(user('org-a', 'super_admin'));
+      await db.doc('users/demo-email').set(user('org-a', 'viewer'));
+    });
+
+    await assertFails(testEnv.authenticatedContext('tenant-super').firestore().collection('organisations').get());
+    await assertFails(testEnv.authenticatedContext('demo-email', {
+      email: 'demo@artsflow-academy.example.com', email_verified: true,
+    }).firestore().doc('learners/learner-b').get());
   });
 
   it('enforces platform super_admin boundary on organisation directory', async () => {
