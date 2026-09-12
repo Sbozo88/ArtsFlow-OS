@@ -117,9 +117,9 @@ describe('SaaS 2A — Plans, Features & Entitlements Test Suite', () => {
 
   describe('2. Legacy v1.0 Organisation Backward Compatibility', () => {
     it('automatically resolves unassigned organisation to plan_legacy_full with 100% operational features', async () => {
-      vi.spyOn(organisationRepository, 'getById').mockResolvedValue(mockLegacyOrg);
-      vi.spyOn(subscriptionPlanRepository, 'getById').mockResolvedValue(null); // Will use standard registry fallback
-      vi.spyOn(organisationEntitlementOverrideRepository, 'getByOrganisation').mockResolvedValue([]);
+      vi.spyOn(organisationRepository, 'getById').mockResolvedValue((mockLegacyOrg) as any);
+      vi.spyOn(subscriptionPlanRepository, 'getById').mockResolvedValue((null) as any); // Will use standard registry fallback
+      vi.spyOn(organisationEntitlementOverrideRepository, 'getByOrganisation').mockResolvedValue(([]) as any);
 
       const hasMusic = await entitlementResolverService.hasFeature(ORG_LEGACY_ID, 'music.core');
       const hasDance = await entitlementResolverService.hasFeature(ORG_LEGACY_ID, 'dance.core');
@@ -141,9 +141,9 @@ describe('SaaS 2A — Plans, Features & Entitlements Test Suite', () => {
 
   describe('3. Standard Plan Feature Resolution', () => {
     it('enables core, music, dance, finance and restricts events/automation for Starter tier', async () => {
-      vi.spyOn(organisationRepository, 'getById').mockResolvedValue(mockStarterOrg);
-      vi.spyOn(subscriptionPlanRepository, 'getById').mockResolvedValue(null);
-      vi.spyOn(organisationEntitlementOverrideRepository, 'getByOrganisation').mockResolvedValue([]);
+      vi.spyOn(organisationRepository, 'getById').mockResolvedValue((mockStarterOrg) as any);
+      vi.spyOn(subscriptionPlanRepository, 'getById').mockResolvedValue((null) as any);
+      vi.spyOn(organisationEntitlementOverrideRepository, 'getByOrganisation').mockResolvedValue(([]) as any);
 
       const hasLearners = await entitlementResolverService.hasFeature(ORG_STARTER_ID, 'core.learners');
       const hasMusic = await entitlementResolverService.hasFeature(ORG_STARTER_ID, 'music.core');
@@ -165,9 +165,9 @@ describe('SaaS 2A — Plans, Features & Entitlements Test Suite', () => {
     });
 
     it('enables music, dance, events, finance, automation, and staff ops for Professional tier', async () => {
-      vi.spyOn(organisationRepository, 'getById').mockResolvedValue(mockProOrg);
-      vi.spyOn(subscriptionPlanRepository, 'getById').mockResolvedValue(null);
-      vi.spyOn(organisationEntitlementOverrideRepository, 'getByOrganisation').mockResolvedValue([]);
+      vi.spyOn(organisationRepository, 'getById').mockResolvedValue((mockProOrg) as any);
+      vi.spyOn(subscriptionPlanRepository, 'getById').mockResolvedValue((null) as any);
+      vi.spyOn(organisationEntitlementOverrideRepository, 'getByOrganisation').mockResolvedValue(([]) as any);
 
       const hasMusic = await entitlementResolverService.hasFeature(ORG_PRO_ID, 'music.core');
       const hasDance = await entitlementResolverService.hasFeature(ORG_PRO_ID, 'dance.core');
@@ -190,8 +190,8 @@ describe('SaaS 2A — Plans, Features & Entitlements Test Suite', () => {
 
   describe('4. Organisation Entitlement Overrides', () => {
     it('overrides plan to force-enable a feature with source tag', async () => {
-      vi.spyOn(organisationRepository, 'getById').mockResolvedValue(mockStarterOrg);
-      vi.spyOn(subscriptionPlanRepository, 'getById').mockResolvedValue(null);
+      vi.spyOn(organisationRepository, 'getById').mockResolvedValue((mockStarterOrg) as any);
+      vi.spyOn(subscriptionPlanRepository, 'getById').mockResolvedValue((null) as any);
 
       const activeOverride: OrganisationEntitlementOverride = {
         id: 'ovr_123',
@@ -207,7 +207,7 @@ describe('SaaS 2A — Plans, Features & Entitlements Test Suite', () => {
         updatedBy: 'super_admin_01'
       };
 
-      vi.spyOn(organisationEntitlementOverrideRepository, 'getActiveByOrganisation').mockResolvedValue([activeOverride]);
+      vi.spyOn(organisationEntitlementOverrideRepository, 'getActiveByOrganisation').mockResolvedValue(([activeOverride]) as any);
 
       const hasEvents = await entitlementResolverService.hasFeature(ORG_STARTER_ID, 'events.core');
       expect(hasEvents).toBe(true);
@@ -219,8 +219,8 @@ describe('SaaS 2A — Plans, Features & Entitlements Test Suite', () => {
     });
 
     it('overrides plan to force-disable a feature', async () => {
-      vi.spyOn(organisationRepository, 'getById').mockResolvedValue(mockProOrg);
-      vi.spyOn(subscriptionPlanRepository, 'getById').mockResolvedValue(null);
+      vi.spyOn(organisationRepository, 'getById').mockResolvedValue((mockProOrg) as any);
+      vi.spyOn(subscriptionPlanRepository, 'getById').mockResolvedValue((null) as any);
 
       const disableOverride: OrganisationEntitlementOverride = {
         id: 'ovr_456',
@@ -235,7 +235,7 @@ describe('SaaS 2A — Plans, Features & Entitlements Test Suite', () => {
         updatedBy: 'super_admin_01'
       };
 
-      vi.spyOn(organisationEntitlementOverrideRepository, 'getActiveByOrganisation').mockResolvedValue([disableOverride]);
+      vi.spyOn(organisationEntitlementOverrideRepository, 'getActiveByOrganisation').mockResolvedValue(([disableOverride]) as any);
 
       const hasFinance = await entitlementResolverService.hasFeature(ORG_PRO_ID, 'finance.core');
       expect(hasFinance).toBe(false);
@@ -246,11 +246,11 @@ describe('SaaS 2A — Plans, Features & Entitlements Test Suite', () => {
     });
 
     it('ignores expired overrides and falls back to plan value', async () => {
-      vi.spyOn(organisationRepository, 'getById').mockResolvedValue(mockStarterOrg);
-      vi.spyOn(subscriptionPlanRepository, 'getById').mockResolvedValue(null);
+      vi.spyOn(organisationRepository, 'getById').mockResolvedValue((mockStarterOrg) as any);
+      vi.spyOn(subscriptionPlanRepository, 'getById').mockResolvedValue((null) as any);
 
       // Verify active overrides filter returns empty when override expired
-      vi.spyOn(organisationEntitlementOverrideRepository, 'getActiveByOrganisation').mockResolvedValue([]);
+      vi.spyOn(organisationEntitlementOverrideRepository, 'getActiveByOrganisation').mockResolvedValue(([]) as any);
 
       const hasEvents = await entitlementResolverService.hasFeature(ORG_STARTER_ID, 'events.core');
       // Should fall back to plan entitlement (starter => false)
@@ -270,12 +270,12 @@ describe('SaaS 2A — Plans, Features & Entitlements Test Suite', () => {
 
   describe('5. Platform Kill Switch / Safety Inactive Rules', () => {
     it('disables feature across all plans when featureStatus is inactive', async () => {
-      vi.spyOn(organisationRepository, 'getById').mockResolvedValue(mockProOrg);
-      vi.spyOn(subscriptionPlanRepository, 'getById').mockResolvedValue(null);
-      vi.spyOn(organisationEntitlementOverrideRepository, 'getByOrganisation').mockResolvedValue([]);
+      vi.spyOn(organisationRepository, 'getById').mockResolvedValue((mockProOrg) as any);
+      vi.spyOn(subscriptionPlanRepository, 'getById').mockResolvedValue((null) as any);
+      vi.spyOn(organisationEntitlementOverrideRepository, 'getByOrganisation').mockResolvedValue(([]) as any);
 
       // Mock platformFeatures repository returning music.core with status = inactive
-      vi.spyOn(platformFeatureRepository, 'getAll').mockResolvedValue([
+      vi.spyOn(platformFeatureRepository, 'getAll').mockResolvedValue(([
         {
           id: 'music_core',
           key: 'music.core',
@@ -291,7 +291,7 @@ describe('SaaS 2A — Plans, Features & Entitlements Test Suite', () => {
           updatedBy: 'system',
           status: 'active'
         }
-      ]);
+      ]) as any);
 
       const hasMusic = await entitlementResolverService.hasFeature(ORG_PRO_ID, 'music.core');
       expect(hasMusic).toBe(false);
@@ -304,7 +304,7 @@ describe('SaaS 2A — Plans, Features & Entitlements Test Suite', () => {
 
   describe('6. Plan Assignment & Immutability', () => {
     it('assigns plan and invalidates resolver cache', async () => {
-      vi.spyOn(subscriptionPlanRepository, 'getById').mockResolvedValue({
+      vi.spyOn(subscriptionPlanRepository, 'getById').mockResolvedValue(({
         id: 'plan_premium',
         name: 'Premium Performing Arts',
         code: 'premium',
@@ -318,8 +318,8 @@ describe('SaaS 2A — Plans, Features & Entitlements Test Suite', () => {
         createdBy: 'system',
         updatedBy: 'system',
         status: 'active'
-      });
-      vi.spyOn(organisationRepository, 'getById').mockResolvedValue(mockStarterOrg);
+      }) as any);
+      vi.spyOn(organisationRepository, 'getById').mockResolvedValue((mockStarterOrg) as any);
       vi.spyOn(organisationRepository, 'update').mockResolvedValue();
       const auditSpy = vi.spyOn(auditService, 'log').mockResolvedValue();
 
@@ -355,7 +355,7 @@ describe('SaaS 2A — Plans, Features & Entitlements Test Suite', () => {
         updatedBy: 'system',
         status: 'active'
       };
-      vi.spyOn(platformFeatureRepository, 'getByKey').mockResolvedValue(existingFeature);
+      vi.spyOn(platformFeatureRepository, 'getByKey').mockResolvedValue((existingFeature) as any);
 
       await expect(
         platformFeatureService.createFeature('admin_01', {

@@ -1,7 +1,7 @@
-import { doc, getDoc, setDoc, QueryConstraint } from 'firebase/firestore';
+import { doc, getDoc, setDoc, QueryConstraint, QueryCompositeFilterConstraint } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { BaseRepository } from './BaseRepository';
-import type { OrganisationUsage, LimitMeterKey } from '../types';
+import type { OrganisationUsage, LimitMeterKey, ResultSet } from '../types';
 
 export class OrganisationUsageRepository extends BaseRepository<OrganisationUsage> {
   constructor() {
@@ -39,9 +39,24 @@ export class OrganisationUsageRepository extends BaseRepository<OrganisationUsag
     };
   }
 
-  override async getByOrganisation(orgId: string, _additionalConstraints: QueryConstraint[] = []): Promise<OrganisationUsage[]> {
+  override async getByOrganisation(orgId: string, _additionalConstraints: Array<QueryConstraint | QueryCompositeFilterConstraint> = [], _cursorId?: string | null, _limitCount: number = 250): Promise<ResultSet<OrganisationUsage>> {
     const single = await this.getUsageForOrganisation(orgId);
-    return single ? [single] : [];
+    const result = (single ? [single] : []) as ResultSet<OrganisationUsage>;
+    result.items = result;
+    result.completeness = {
+        recordsRequested: 1,
+        recordsReturned: result.length,
+        invalidRecords: 0,
+        validationFailuresPresent: false,
+        complete: true
+      };
+    result.pagination = {
+        hasMore: false,
+        nextCursor: null,
+        queryLimit: 1,
+        fetchedAt: Date.now()
+      };
+    return result;
   }
 
   async getUsageForOrganisation(organisationId: string): Promise<OrganisationUsage | null> {

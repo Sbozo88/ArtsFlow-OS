@@ -95,12 +95,12 @@ describe('SaaS 2B: Subscriptions and Billing Commercial Layer', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(organisationRepository.getById).mockResolvedValue(mockOrg);
-    vi.mocked(subscriptionPlanRepository.getById).mockResolvedValue(mockPlan);
-    vi.mocked(subscriptionRepository.getPrimarySubscription).mockResolvedValue(null);
-    vi.mocked(subscriptionRepository.save).mockResolvedValue(undefined);
-    vi.mocked(subscriptionRepository.update).mockResolvedValue(undefined);
-    vi.mocked(auditService.log).mockResolvedValue(undefined);
+    vi.mocked(organisationRepository.getById).mockResolvedValue((mockOrg) as any);
+    vi.mocked(subscriptionPlanRepository.getById).mockResolvedValue((mockPlan) as any);
+    vi.mocked(subscriptionRepository.getPrimarySubscription).mockResolvedValue((null) as any);
+    vi.mocked(subscriptionRepository.save).mockResolvedValue((undefined) as any);
+    vi.mocked(subscriptionRepository.update).mockResolvedValue((undefined) as any);
+    vi.mocked(auditService.log).mockResolvedValue((undefined) as any);
   });
 
   describe('1. Subscription Lifecycle Management', () => {
@@ -186,7 +186,7 @@ describe('SaaS 2B: Subscriptions and Billing Commercial Layer', () => {
         updatedBy: 'admin_1',
         status: 'active'
       };
-      vi.mocked(subscriptionRepository.getById).mockResolvedValue(existingSub);
+      vi.mocked(subscriptionRepository.getById).mockResolvedValue((existingSub) as any);
 
       // Period end
       const periodEndSub = await saasSubscriptionService.cancelSubscription('admin_1', 'sub_active_1', {
@@ -221,7 +221,7 @@ describe('SaaS 2B: Subscriptions and Billing Commercial Layer', () => {
         updatedBy: 'admin_1',
         status: 'active'
       };
-      vi.mocked(subscriptionRepository.getById).mockResolvedValue(cancelledSub);
+      vi.mocked(subscriptionRepository.getById).mockResolvedValue((cancelledSub) as any);
 
       const reactivated = await saasSubscriptionService.reactivateSubscription('admin_1', 'sub_canc_1');
       expect(reactivated.subscriptionStatus).toBe('active');
@@ -246,7 +246,7 @@ describe('SaaS 2B: Subscriptions and Billing Commercial Layer', () => {
         updatedBy: 'admin_1',
         status: 'active'
       };
-      vi.mocked(subscriptionRepository.getById).mockResolvedValue(trialSub);
+      vi.mocked(subscriptionRepository.getById).mockResolvedValue((trialSub) as any);
 
       const expired = await saasSubscriptionService.expireTrial('sub_trial_exp');
       expect(expired.subscriptionStatus).toBe('expired');
@@ -487,7 +487,7 @@ describe('SaaS 2B: Subscriptions and Billing Commercial Layer', () => {
         }
       ];
 
-      vi.mocked(subscriptionRepository.getAll).mockResolvedValue(subs);
+      vi.mocked(subscriptionRepository.getAll).mockResolvedValue((subs) as any);
       vi.mocked(subscriptionRepository.getById).mockImplementation(async (id) => {
         return subs.find((s) => s.id === id) || null;
       });

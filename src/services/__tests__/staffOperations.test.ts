@@ -72,8 +72,8 @@ describe('Phase 6A: Staff Operations, Timesheets & Workload Tests', () => {
 
   beforeEach(() => {
     vi.restoreAllMocks();
-    vi.spyOn(auditService, 'log').mockResolvedValue(undefined);
-    vi.spyOn(notificationService, 'createNotification').mockResolvedValue({} as unknown as AppNotification);
+    vi.spyOn(auditService, 'log').mockResolvedValue((undefined) as any);
+    vi.spyOn(notificationService, 'createNotification').mockResolvedValue(({} as unknown as AppNotification) as any);
 
     // Default mock staff retrieval
     vi.spyOn(staffRepository, 'getById').mockImplementation(async (_org, id) => {
@@ -82,8 +82,8 @@ describe('Phase 6A: Staff Operations, Timesheets & Workload Tests', () => {
       return null;
     });
 
-    vi.spyOn(staffRepository, 'getByOrganisation').mockResolvedValue([mockStaffAlice, mockStaffBob]);
-    vi.spyOn(programmeGroupRepository, 'getById').mockResolvedValue(null);
+    vi.spyOn(staffRepository, 'getByOrganisation').mockResolvedValue(([mockStaffAlice, mockStaffBob]) as any);
+    vi.spyOn(programmeGroupRepository, 'getById').mockResolvedValue((null) as any);
   });
 
   describe('1. Staff Assignments Service', () => {
@@ -105,8 +105,8 @@ describe('Phase 6A: Staff Operations, Timesheets & Workload Tests', () => {
         status: 'active'
       };
 
-      vi.spyOn(programmeGroupRepository, 'getById').mockResolvedValue({ id: 'grp-strings-1' } as unknown as ProgrammeGroup);
-      const createSpy = vi.spyOn(staffAssignmentRepository, 'create').mockResolvedValue(mockCreatedAssignment);
+      vi.spyOn(programmeGroupRepository, 'getById').mockResolvedValue(({ id: 'grp-strings-1' } as unknown as ProgrammeGroup) as any);
+      const createSpy = vi.spyOn(staffAssignmentRepository, 'create').mockResolvedValue((mockCreatedAssignment) as any);
 
       const result = await staffAssignmentService.createAssignment(orgId, actorId, {
         staffId: staff1Id,
@@ -150,7 +150,7 @@ describe('Phase 6A: Staff Operations, Timesheets & Workload Tests', () => {
         status: 'active'
       };
 
-      vi.spyOn(staffAssignmentRepository, 'getById').mockResolvedValue(existingAssignment);
+      vi.spyOn(staffAssignmentRepository, 'getById').mockResolvedValue((existingAssignment) as any);
       const updateSpy = vi.spyOn(staffAssignmentRepository, 'update').mockResolvedValue();
 
       await staffAssignmentService.endAssignment(orgId, 'assign-1', actorId, 'completed');
@@ -178,7 +178,7 @@ describe('Phase 6A: Staff Operations, Timesheets & Workload Tests', () => {
         status: 'active'
       };
 
-      vi.spyOn(staffAvailabilityRepository, 'create').mockResolvedValue(mockRecord);
+      vi.spyOn(staffAvailabilityRepository, 'create').mockResolvedValue((mockRecord) as any);
 
       const result = await staffAvailabilityService.setAvailability(orgId, actorId, {
         staffId: staff1Id,
@@ -208,7 +208,7 @@ describe('Phase 6A: Staff Operations, Timesheets & Workload Tests', () => {
         status: 'active'
       };
 
-      vi.spyOn(staffAvailabilityRepository, 'getForDate').mockResolvedValue([blackoutRecord]);
+      vi.spyOn(staffAvailabilityRepository, 'getForDate').mockResolvedValue(([blackoutRecord]) as any);
 
       const check = await staffAvailabilityService.checkAvailabilityStatus(
         orgId,
@@ -239,7 +239,7 @@ describe('Phase 6A: Staff Operations, Timesheets & Workload Tests', () => {
         status: 'active'
       };
 
-      vi.spyOn(staffAvailabilityRepository, 'getForDate').mockResolvedValue([limitedRecord]);
+      vi.spyOn(staffAvailabilityRepository, 'getForDate').mockResolvedValue(([limitedRecord]) as any);
 
       // Requested session at 09:00 to 10:30 (outside 14:00 - 17:00)
       const check = await staffAvailabilityService.checkAvailabilityStatus(
@@ -284,8 +284,8 @@ describe('Phase 6A: Staff Operations, Timesheets & Workload Tests', () => {
         status: 'active'
       };
 
-      vi.spyOn(staffWorkRecordRepository, 'getByStaffAndDateRange').mockResolvedValue([]);
-      vi.spyOn(staffWorkRecordRepository, 'create').mockResolvedValue(mockRecord);
+      vi.spyOn(staffWorkRecordRepository, 'getByStaffAndDateRange').mockResolvedValue(([]) as any);
+      vi.spyOn(staffWorkRecordRepository, 'create').mockResolvedValue((mockRecord) as any);
 
       const res = await staffWorkRecordService.createManualRecord(orgId, actorId, {
         staffId: staff1Id,
@@ -317,8 +317,8 @@ describe('Phase 6A: Staff Operations, Timesheets & Workload Tests', () => {
         status: 'active'
       };
 
-      vi.spyOn(staffWorkRecordRepository, 'getByStaffAndDateRange').mockResolvedValue([existing]);
-      vi.spyOn(staffWorkRecordRepository, 'create').mockResolvedValue({} as unknown as StaffWorkRecord);
+      vi.spyOn(staffWorkRecordRepository, 'getByStaffAndDateRange').mockResolvedValue(([existing]) as any);
+      vi.spyOn(staffWorkRecordRepository, 'create').mockResolvedValue(({} as unknown as StaffWorkRecord) as any);
 
       // Attempting to create record from 10:00 to 12:00 (overlaps with 09:00 - 11:00)
       const res = await staffWorkRecordService.createManualRecord(orgId, actorId, {
@@ -351,15 +351,15 @@ describe('Phase 6A: Staff Operations, Timesheets & Workload Tests', () => {
         status: 'active'
       };
 
-      vi.spyOn(sessionRepository, 'getById').mockResolvedValue(mockSession);
-      vi.spyOn(staffSubstitutionRepository, 'getBySessionId').mockResolvedValue([]);
-      vi.spyOn(staffWorkRecordRepository, 'getBySource').mockResolvedValue(null);
+      vi.spyOn(sessionRepository, 'getById').mockResolvedValue((mockSession) as any);
+      vi.spyOn(staffSubstitutionRepository, 'getBySessionId').mockResolvedValue(([]) as any);
+      vi.spyOn(staffWorkRecordRepository, 'getBySource').mockResolvedValue((null) as any);
 
-      const createSpy = vi.spyOn(staffWorkRecordRepository, 'create').mockResolvedValue({
+      const createSpy = vi.spyOn(staffWorkRecordRepository, 'create').mockResolvedValue(({
         id: 'rec-sess-100',
         staffId: staff1Id,
         durationMinutes: 90
-      } as unknown as StaffWorkRecord);
+      } as unknown as StaffWorkRecord) as any);
 
       const generated = await staffWorkRecordService.generateFromSession(orgId, 'sess-100', actorId);
       expect(generated).toHaveLength(1);
@@ -371,7 +371,7 @@ describe('Phase 6A: Staff Operations, Timesheets & Workload Tests', () => {
       }));
 
       // Test duplicate prevention: when getBySource returns existing record
-      vi.spyOn(staffWorkRecordRepository, 'getBySource').mockResolvedValue({ id: 'rec-existing' } as unknown as StaffWorkRecord);
+      vi.spyOn(staffWorkRecordRepository, 'getBySource').mockResolvedValue(({ id: 'rec-existing' } as unknown as StaffWorkRecord) as any);
       const secondRun = await staffWorkRecordService.generateFromSession(orgId, 'sess-100', actorId);
       expect(secondRun).toHaveLength(0);
     });
@@ -410,14 +410,14 @@ describe('Phase 6A: Staff Operations, Timesheets & Workload Tests', () => {
         status: 'active'
       };
 
-      vi.spyOn(sessionRepository, 'getById').mockResolvedValue(mockSession);
-      vi.spyOn(staffSubstitutionRepository, 'getBySessionId').mockResolvedValue([mockSub]);
-      vi.spyOn(staffWorkRecordRepository, 'getBySource').mockResolvedValue(null);
+      vi.spyOn(sessionRepository, 'getById').mockResolvedValue((mockSession) as any);
+      vi.spyOn(staffSubstitutionRepository, 'getBySessionId').mockResolvedValue(([mockSub]) as any);
+      vi.spyOn(staffWorkRecordRepository, 'getBySource').mockResolvedValue((null) as any);
 
-      const createSpy = vi.spyOn(staffWorkRecordRepository, 'create').mockResolvedValue({
+      const createSpy = vi.spyOn(staffWorkRecordRepository, 'create').mockResolvedValue(({
         id: 'rec-sub-bob',
         staffId: staff2Id
-      } as unknown as StaffWorkRecord);
+      } as unknown as StaffWorkRecord) as any);
 
       const result = await staffWorkRecordService.generateFromSession(orgId, 'sess-subbed', actorId);
       expect(result).toHaveLength(1);
@@ -478,7 +478,7 @@ describe('Phase 6A: Staff Operations, Timesheets & Workload Tests', () => {
         }
       ];
 
-      vi.spyOn(staffWorkRecordRepository, 'getByStaffAndDateRange').mockResolvedValue(records);
+      vi.spyOn(staffWorkRecordRepository, 'getByStaffAndDateRange').mockResolvedValue((records) as any);
       vi.spyOn(timesheetRepository, 'create').mockImplementation(async (_org, _act, data) => ({
         id: 'ts-new-1',
         ...data,
@@ -540,7 +540,7 @@ describe('Phase 6A: Staff Operations, Timesheets & Workload Tests', () => {
         status: 'active'
       };
 
-      vi.spyOn(timesheetRepository, 'getById').mockResolvedValue(draftTimesheet);
+      vi.spyOn(timesheetRepository, 'getById').mockResolvedValue((draftTimesheet) as any);
       const updateSpy = vi.spyOn(timesheetRepository, 'updateStatus').mockResolvedValue();
 
       const submitted = await timesheetService.submitTimesheet(orgId, 'ts-draft', actorId);
@@ -551,7 +551,7 @@ describe('Phase 6A: Staff Operations, Timesheets & Workload Tests', () => {
 
       // Submission lock: attempt to toggle entry on submitted timesheet should fail
       const submittedTimesheet = { ...draftTimesheet, timesheetStatus: 'submitted' as const };
-      vi.spyOn(timesheetRepository, 'getById').mockResolvedValue(submittedTimesheet);
+      vi.spyOn(timesheetRepository, 'getById').mockResolvedValue((submittedTimesheet) as any);
 
       await expect(
         timesheetService.toggleEntryIncluded(orgId, 'ts-draft', 'entry-1', false, actorId)
@@ -595,8 +595,8 @@ describe('Phase 6A: Staff Operations, Timesheets & Workload Tests', () => {
         status: 'active'
       };
 
-      vi.spyOn(timesheetRepository, 'getById').mockResolvedValue(submittedTimesheet);
-      vi.spyOn(timesheetEntryRepository, 'getByTimesheetId').mockResolvedValue([entry]);
+      vi.spyOn(timesheetRepository, 'getById').mockResolvedValue((submittedTimesheet) as any);
+      vi.spyOn(timesheetEntryRepository, 'getByTimesheetId').mockResolvedValue(([entry]) as any);
       const entryStatusSpy = vi.spyOn(timesheetEntryRepository, 'updateStatus').mockResolvedValue();
       const workStatusSpy = vi.spyOn(staffWorkRecordRepository, 'updateStatus').mockResolvedValue();
       const tsStatusSpy = vi.spyOn(timesheetRepository, 'updateStatus').mockResolvedValue();
@@ -628,7 +628,7 @@ describe('Phase 6A: Staff Operations, Timesheets & Workload Tests', () => {
         status: 'active'
       };
 
-      vi.spyOn(timesheetRepository, 'getById').mockResolvedValue(verifiedTimesheet);
+      vi.spyOn(timesheetRepository, 'getById').mockResolvedValue((verifiedTimesheet) as any);
 
       // Current actor tries to approve their own timesheet
       await expect(
@@ -654,7 +654,7 @@ describe('Phase 6A: Staff Operations, Timesheets & Workload Tests', () => {
         status: 'active'
       };
 
-      vi.spyOn(timesheetRepository, 'getById').mockResolvedValue(verifiedTimesheet);
+      vi.spyOn(timesheetRepository, 'getById').mockResolvedValue((verifiedTimesheet) as any);
       const approveSpy = vi.spyOn(timesheetRepository, 'updateStatus').mockResolvedValue();
 
       const directorId = 'director-independent-9';
@@ -686,19 +686,19 @@ describe('Phase 6A: Staff Operations, Timesheets & Workload Tests', () => {
         status: 'active'
       };
 
-      vi.spyOn(sessionRepository, 'getById').mockResolvedValue(mockSession);
-      vi.spyOn(staffAvailabilityService, 'checkAvailabilityStatus').mockResolvedValue({
+      vi.spyOn(sessionRepository, 'getById').mockResolvedValue((mockSession) as any);
+      vi.spyOn(staffAvailabilityService, 'checkAvailabilityStatus').mockResolvedValue(({
         status: 'unavailable',
         reason: 'Out of town conference'
-      });
+      }) as any);
 
-      const createSpy = vi.spyOn(staffSubstitutionRepository, 'create').mockResolvedValue({
+      const createSpy = vi.spyOn(staffSubstitutionRepository, 'create').mockResolvedValue(({
         id: 'sub-new-1',
         sessionId: 'sess-300',
         originalStaffId: staff1Id,
         substituteStaffId: staff2Id,
         substitutionStatus: 'requested'
-      } as unknown as StaffSubstitution);
+      } as unknown as StaffSubstitution) as any);
 
       const res = await staffSubstitutionService.requestSubstitution(orgId, actorId, {
         sessionId: 'sess-300',
@@ -746,11 +746,11 @@ describe('Phase 6A: Staff Operations, Timesheets & Workload Tests', () => {
         status: 'active'
       };
 
-      vi.spyOn(staffSubstitutionRepository, 'getById').mockResolvedValue(mockSub);
-      vi.spyOn(sessionRepository, 'getById').mockResolvedValue(mockSession);
+      vi.spyOn(staffSubstitutionRepository, 'getById').mockResolvedValue((mockSub) as any);
+      vi.spyOn(sessionRepository, 'getById').mockResolvedValue((mockSession) as any);
       const subUpdateSpy = vi.spyOn(staffSubstitutionRepository, 'updateStatus').mockResolvedValue();
       const sessionUpdateSpy = vi.spyOn(sessionRepository, 'update').mockResolvedValue();
-      const notifSpy = vi.spyOn(notificationService, 'createNotification').mockResolvedValue({} as unknown as AppNotification);
+      const notifSpy = vi.spyOn(notificationService, 'createNotification').mockResolvedValue(({} as unknown as AppNotification) as any);
 
       const confirmed = await staffSubstitutionService.confirmSubstitution(orgId, 'sub-req', actorId);
 
@@ -786,11 +786,11 @@ describe('Phase 6A: Staff Operations, Timesheets & Workload Tests', () => {
         }
       ];
 
-      vi.spyOn(staffAssignmentRepository, 'getByOrganisation').mockResolvedValue([]);
-      vi.spyOn(sessionRepository, 'getByOrganisation').mockResolvedValue([]);
-      vi.spyOn(staffWorkRecordRepository, 'getByOrganisation').mockResolvedValue(bobRecords);
-      vi.spyOn(timesheetRepository, 'getByOrganisation').mockResolvedValue([]);
-      vi.spyOn(staffSubstitutionRepository, 'getByOrganisation').mockResolvedValue([]);
+      vi.spyOn(staffAssignmentRepository, 'getByOrganisation').mockResolvedValue(([]) as any);
+      vi.spyOn(sessionRepository, 'getByOrganisation').mockResolvedValue(([]) as any);
+      vi.spyOn(staffWorkRecordRepository, 'getByOrganisation').mockResolvedValue((bobRecords) as any);
+      vi.spyOn(timesheetRepository, 'getByOrganisation').mockResolvedValue(([]) as any);
+      vi.spyOn(staffSubstitutionRepository, 'getByOrganisation').mockResolvedValue(([]) as any);
 
       const summaries = await staffWorkloadService.getStaffWorkloadSummaries(
         orgId,
@@ -825,9 +825,9 @@ describe('Phase 6A: Staff Operations, Timesheets & Workload Tests', () => {
         }
       ];
 
-      vi.spyOn(programmeGroupRepository, 'getByOrganisation').mockResolvedValue(mockGroups);
-      vi.spyOn(staffAssignmentRepository, 'getByOrganisation').mockResolvedValue([]);
-      vi.spyOn(sessionRepository, 'getByOrganisation').mockResolvedValue([]);
+      vi.spyOn(programmeGroupRepository, 'getByOrganisation').mockResolvedValue((mockGroups) as any);
+      vi.spyOn(staffAssignmentRepository, 'getByOrganisation').mockResolvedValue(([]) as any);
+      vi.spyOn(sessionRepository, 'getByOrganisation').mockResolvedValue(([]) as any);
 
       const coverage = await staffWorkloadService.getGroupStaffCoverage(orgId);
       expect(coverage).toHaveLength(1);

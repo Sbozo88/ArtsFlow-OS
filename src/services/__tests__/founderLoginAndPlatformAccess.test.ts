@@ -83,8 +83,8 @@ describe('Founder Login Recovery & Platform Access Test Suite', () => {
 
     it('enforces that Super Admin authority alone does NOT grant implicit organisation access', async () => {
       // Founder tries to access a customer school without explicit membership
-      vi.spyOn(organisationRepository, 'getById').mockResolvedValue(customerSchool);
-      vi.spyOn(organisationMembershipRepository, 'getByUserAndOrg').mockResolvedValue(null);
+      vi.spyOn(organisationRepository, 'getById').mockResolvedValue((customerSchool) as any);
+      vi.spyOn(organisationMembershipRepository, 'getByUserAndOrg').mockResolvedValue((null) as any);
 
       const membership = await organisationMembershipRepository.getByUserAndOrg(founderUid, 'org_customer_school_1');
       const organisation = await organisationRepository.getById('org_customer_school_1');
@@ -97,8 +97,8 @@ describe('Founder Login Recovery & Platform Access Test Suite', () => {
     });
 
     it('grants organisation workspace access when explicit demo membership is present', async () => {
-      vi.spyOn(organisationRepository, 'getById').mockResolvedValue(demoAcademy);
-      vi.spyOn(organisationMembershipRepository, 'getByUserAndOrg').mockResolvedValue(demoMembership);
+      vi.spyOn(organisationRepository, 'getById').mockResolvedValue((demoAcademy) as any);
+      vi.spyOn(organisationMembershipRepository, 'getByUserAndOrg').mockResolvedValue((demoMembership) as any);
 
       const membership = await organisationMembershipRepository.getByUserAndOrg(founderUid, 'org_demo_artsflow');
       const organisation = await organisationRepository.getById('org_demo_artsflow');

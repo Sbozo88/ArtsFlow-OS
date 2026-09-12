@@ -7,28 +7,28 @@ class StaffAssignmentRepository extends BaseRepository<StaffAssignment> {
   }
 
   async getByStaffId(organisationId: string, staffId: string): Promise<StaffAssignment[]> {
-    const items = await this.getByOrganisation(organisationId);
-    return items.filter(a => a.staffId === staffId && a.assignmentStatus !== 'cancelled');
+    const result = await this.getByOrganisation(organisationId);
+    return result.filter(a => a.staffId === staffId && a.assignmentStatus !== 'cancelled');
   }
 
   async getActiveByStaffId(organisationId: string, staffId: string): Promise<StaffAssignment[]> {
-    const items = await this.getByOrganisation(organisationId);
-    return items.filter(a => a.staffId === staffId && a.assignmentStatus === 'active');
+    const result = await this.getByOrganisation(organisationId);
+    return result.filter(a => a.staffId === staffId && a.assignmentStatus === 'active');
   }
 
   async getByGroupId(organisationId: string, groupId: string): Promise<StaffAssignment[]> {
-    const items = await this.getByOrganisation(organisationId);
-    return items.filter(a => a.groupId === groupId && a.assignmentStatus === 'active');
+    const result = await this.getByOrganisation(organisationId);
+    return result.filter(a => a.groupId === groupId && a.assignmentStatus === 'active');
   }
 
   async getByProgrammeId(organisationId: string, programmeId: string): Promise<StaffAssignment[]> {
-    const items = await this.getByOrganisation(organisationId);
-    return items.filter(a => a.programmeId === programmeId && a.assignmentStatus === 'active');
+    const result = await this.getByOrganisation(organisationId);
+    return result.filter(a => a.programmeId === programmeId && a.assignmentStatus === 'active');
   }
 
   async getByEventId(organisationId: string, eventId: string): Promise<StaffAssignment[]> {
-    const items = await this.getByOrganisation(organisationId);
-    return items.filter(a => a.eventId === eventId && a.assignmentStatus === 'active');
+    const result = await this.getByOrganisation(organisationId);
+    return result.filter(a => a.eventId === eventId && a.assignmentStatus === 'active');
   }
 
   async updateStatus(organisationId: string, actorId: string, id: string, assignmentStatus: AssignmentStatus): Promise<void> {

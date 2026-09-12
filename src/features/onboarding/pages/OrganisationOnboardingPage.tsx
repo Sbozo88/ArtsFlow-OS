@@ -21,7 +21,7 @@ import { organisationOnboardingService } from '../../../services/onboarding/orga
 import { organisationReadinessService, type ReadinessReport } from '../../../services/onboarding/organisationReadinessService';
 import { programmeService } from '../../../services/programmeService';
 import { programmeGroupService } from '../../../services/programmeGroupService';
-import { platformOperationsService, type LearnerImportValidationResult } from '../../../services/platformOperationsService';
+import { BulkImportWizard } from '../../import/components/BulkImportWizard';
 import type {
   Organisation,
   OnboardingStep
@@ -93,8 +93,7 @@ export const OrganisationOnboardingPage: React.FC = () => {
     groupType: 'ensemble' as 'ensemble' | 'class' | 'orchestra' | 'choir' | 'band' | 'company' | 'troupe' | 'crew' | 'individual' | 'workshop' | 'other'
   });
 
-  const [csvContent, setCsvContent] = useState('');
-  const [csvValidation, setCsvValidation] = useState<LearnerImportValidationResult | null>(null);
+
 
   useEffect(() => {
     if (authLoading) return;
@@ -294,10 +293,6 @@ export const OrganisationOnboardingPage: React.FC = () => {
     }
   };
 
-  const handleValidateCsv = () => {
-    const res = platformOperationsService.validateLearnerImportCsv(csvContent);
-    setCsvValidation(res);
-  };
 
   const handleGoLive = async () => {
     if (!effectiveOrgId || !authUser) return;
@@ -972,52 +967,25 @@ export const OrganisationOnboardingPage: React.FC = () => {
       {/* STEP 10: LEARNER IMPORT */}
       {currentStep === 'learner_import' && (
         <div className="bg-slate-800/60 border border-slate-700/80 rounded-2xl p-8 space-y-6">
-          <p className="text-sm text-slate-300">
-            Paste CSV data to import learners. You can also skip this and add learners anytime later.
-          </p>
-
-          <textarea
-            value={csvContent}
-            onChange={(e) => setCsvContent(e.target.value)}
-            rows={6}
-            placeholder={`firstName,lastName,email,phone,dateOfBirth,guardianName,guardianEmail,guardianPhone\nSipho,Nkosi,sipho@example.com,+27820000000,2010-05-12,Thandi Nkosi,thandi@example.com,+27821111111`}
-            className="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-white text-xs font-mono focus:outline-none focus:border-indigo-500"
-          />
-
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={handleValidateCsv}
-              disabled={!csvContent.trim()}
-              className="py-2 px-4 bg-slate-700 hover:bg-slate-600 text-white rounded-xl text-xs font-medium transition"
-            >
-              Validate CSV
-            </button>
-            {csvValidation && (
-              <span className={`text-xs ${csvValidation.valid ? 'text-emerald-400' : 'text-amber-400'}`}>
-                {csvValidation.valid
-                  ? `✓ Valid (${csvValidation.validRows?.length} rows ready)`
-                  : `⚠️ ${csvValidation.errors?.[0]?.message || 'Validation error'}`}
-              </span>
-            )}
-          </div>
-
-          <div className="pt-4 flex items-center justify-between">
-            <button
-              onClick={handleSkip}
-              className="text-xs text-slate-400 hover:text-white py-2 px-3 rounded-lg hover:bg-slate-700/50 transition"
-            >
-              Add learners later (Skip)
-            </button>
-            <button
-              onClick={() => handleNext({ importedCount: csvValidation?.validRows?.length || 0 })}
-              disabled={actionLoading}
-              className="py-2.5 px-6 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-medium transition flex items-center gap-2"
-            >
-              Continue
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
+          {effectiveOrgId && authUser ? (
+            <BulkImportWizard
+              orgId={effectiveOrgId}
+              actorId={authUser.uid}
+              entityType="learner"
+              availableFields={[
+                { key: 'firstName', label: 'First Name', aliases: ['first name', 'given name', 'fname'] },
+                { key: 'lastName', label: 'Last Name', aliases: ['last name', 'surname', 'lname'] },
+                { key: 'email', label: 'Email', aliases: ['email address', 'e-mail'] },
+                { key: 'phone', label: 'Phone Number', aliases: ['phone', 'mobile', 'cell'] },
+                { key: 'dateOfBirth', label: 'Date of Birth', aliases: ['dob', 'birth date'] },
+                { key: 'school', label: 'School Name', aliases: ['school'] },
+                { key: 'gradeOrClass', label: 'Grade / Class', aliases: ['grade', 'class'] },
+              ]}
+              existingRecords={[]}
+              onComplete={() => handleNext({ importedCount: 1 })}
+              onCancel={handleSkip}
+            />
+          ) : null}
         </div>
       )}
 

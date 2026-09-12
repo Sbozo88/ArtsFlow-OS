@@ -56,7 +56,7 @@ export const platformUserService = {
         uid,
         email: data.email || 'No email',
         displayName: data.displayName || undefined,
-        platformRole: data.platformRole || (data.role === 'super_admin' ? 'super_admin' : null),
+        platformRole: data.platformRole ?? null,
         legacyRole: data.role,
         status: data.status || 'active',
         createdAt: data.createdAt,

@@ -39,6 +39,7 @@ export const danceAssessmentService = {
   },
 
   async getAssessments(orgId: string): Promise<DanceAssessment[]> {
-    return danceAssessmentRepository.getByOrganisation(orgId);
+    const rs = await danceAssessmentRepository.getByOrganisation(orgId);
+    return rs;
   }
 };

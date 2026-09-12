@@ -59,6 +59,7 @@ function formatAuthError(error: unknown): string {
 }
 
 export const DEMO_ORGANISATION_ID = 'org_demo_artsflow';
+const DEMO_MODE_ENABLED = import.meta.env.VITE_ENABLE_DEMO_MODE === 'true';
 
 // Demo role cards for internal demo quick-access
 const DEMO_ROLES = [
@@ -153,17 +154,30 @@ export function LoginPage({ initialForgotPassword = false }: LoginPageProps = {}
     try {
       const userDoc = await getDoc(doc(db, 'users', uid));
       const userData = userDoc.exists() ? userDoc.data() : null;
-      const platformRole = userData?.platformRole || (userData?.role === 'super_admin' ? 'super_admin' : null);
+
+      // Platform authority is resolved exclusively from the dedicated platformRole field.
+      // The legacy users/{uid}.role field is NOT an authorization input.
+      const platformRole = userData?.platformRole ?? null;
 
       if (platformRole === 'super_admin') {
         navigate('/platform', { replace: true });
         return;
       }
-      if (userData?.role === 'guardian') {
+
+      // Resolve routing from active membership role (not legacy user doc role).
+      // The AuthContext will resolve the membership and populate authUser.role,
+      // but at this point we use the user doc's membership-derived role as a hint.
+      // For guardian/learner routing, check membership role via the user's
+      // active membership which AuthContext will resolve shortly after login.
+      const { organisationMembershipRepository } = await import('../../repositories/organisationMembershipRepository');
+      const memberships = await organisationMembershipRepository.getActiveMemberships(uid);
+      const activeMembership = memberships.find(m => m.membershipStatus === 'active');
+
+      if (activeMembership?.role === 'guardian') {
         navigate('/portal', { replace: true });
         return;
       }
-      if (userData?.role === 'learner') {
+      if (activeMembership?.role === 'learner') {
         navigate('/learner-portal', { replace: true });
         return;
       }
@@ -664,7 +678,7 @@ export function LoginPage({ initialForgotPassword = false }: LoginPageProps = {}
           Welcome to <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-600 to-purple-600">ArtsFlow OS</span>
         </h1>
         <p className="text-sm sm:text-base text-slate-500 text-center mb-10 max-w-lg leading-relaxed">
-          Arts Education Management Platform · Select a demo account to explore
+          Arts Education Management Platform{DEMO_MODE_ENABLED ? ' · Select a demo account to explore' : ''}
         </p>
 
         {error && (
@@ -673,75 +687,92 @@ export function LoginPage({ initialForgotPassword = false }: LoginPageProps = {}
           </div>
         )}
 
-        {/* Role Cards Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 w-full mb-8">
-          {DEMO_ROLES.map((role) => {
-            const Icon = role.icon;
-            const isActive = activeRoleKey === role.key;
-            return (
-              <button
-                key={role.key}
-                onClick={() => handleDemoRoleLogin(role)}
-                disabled={loading}
-                className={`
-                  group relative bg-white rounded-2xl border border-slate-200/80 p-5 text-left
-                  transition-all duration-200 ease-out
-                  hover:shadow-lg hover:shadow-violet-100/50 hover:border-violet-300/60 hover:-translate-y-0.5
-                  focus:outline-none focus:ring-2 focus:ring-violet-400 focus:ring-offset-2
-                  disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-none
-                  ${isActive ? 'ring-2 ring-violet-400 shadow-lg shadow-violet-100/50 border-violet-300' : ''}
-                `}
-              >
-                <div className="flex items-start gap-3.5">
-                  <div className={`
-                    w-11 h-11 rounded-xl bg-gradient-to-br ${role.gradient}
-                    flex items-center justify-center shrink-0 shadow-sm
-                    group-hover:scale-105 transition-transform duration-200
-                  `}>
-                    <Icon className="w-5.5 h-5.5 text-white" strokeWidth={2} />
-                  </div>
-                  <div className="min-w-0">
-                    <h3 className="text-sm font-bold text-slate-800 group-hover:text-violet-700 transition-colors">
-                      {role.label}
-                    </h3>
-                    <p className="text-xs text-slate-500 mt-0.5 leading-snug">
-                      {role.description}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Loading indicator */}
-                {isActive && loading && (
-                  <div className="absolute inset-0 bg-white/80 rounded-2xl flex items-center justify-center backdrop-blur-[1px]">
-                    <div className="flex items-center gap-2 text-sm font-medium text-violet-600">
-                      <svg className="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none">
-                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                      </svg>
-                      Signing in…
+        {/* Role Cards Grid — only shown in demo mode */}
+        {DEMO_MODE_ENABLED && (
+          <>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 w-full mb-8">
+              {DEMO_ROLES.map((role) => {
+                const Icon = role.icon;
+                const isActive = activeRoleKey === role.key;
+                return (
+                  <button
+                    key={role.key}
+                    onClick={() => handleDemoRoleLogin(role)}
+                    disabled={loading}
+                    className={`
+                      group relative bg-white rounded-2xl border border-slate-200/80 p-5 text-left
+                      transition-all duration-200 ease-out
+                      hover:shadow-lg hover:shadow-violet-100/50 hover:border-violet-300/60 hover:-translate-y-0.5
+                      focus:outline-none focus:ring-2 focus:ring-violet-400 focus:ring-offset-2
+                      disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-none
+                      ${isActive ? 'ring-2 ring-violet-400 shadow-lg shadow-violet-100/50 border-violet-300' : ''}
+                    `}
+                  >
+                    <div className="flex items-start gap-3.5">
+                      <div className={`
+                        w-11 h-11 rounded-xl bg-gradient-to-br ${role.gradient}
+                        flex items-center justify-center shrink-0 shadow-sm
+                        group-hover:scale-105 transition-transform duration-200
+                      `}>
+                        <Icon className="w-5.5 h-5.5 text-white" strokeWidth={2} />
+                      </div>
+                      <div className="min-w-0">
+                        <h3 className="text-sm font-bold text-slate-800 group-hover:text-violet-700 transition-colors">
+                          {role.label}
+                        </h3>
+                        <p className="text-xs text-slate-500 mt-0.5 leading-snug">
+                          {role.description}
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                )}
-              </button>
-            );
-          })}
-        </div>
 
-        {/* Manual Login Link */}
-        <div className="flex flex-col items-center gap-3">
-          <div className="relative flex items-center w-full max-w-xs">
-            <div className="flex-1 border-t border-slate-200/80"></div>
-            <span className="px-3 text-xs text-slate-400 font-medium">or</span>
-            <div className="flex-1 border-t border-slate-200/80"></div>
+                    {/* Loading indicator */}
+                    {isActive && loading && (
+                      <div className="absolute inset-0 bg-white/80 rounded-2xl flex items-center justify-center backdrop-blur-[1px]">
+                        <div className="flex items-center gap-2 text-sm font-medium text-violet-600">
+                          <svg className="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none">
+                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                          </svg>
+                          Signing in…
+                        </div>
+                      </div>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Separator */}
+            <div className="flex flex-col items-center gap-3">
+              <div className="relative flex items-center w-full max-w-xs">
+                <div className="flex-1 border-t border-slate-200/80"></div>
+                <span className="px-3 text-xs text-slate-400 font-medium">or</span>
+                <div className="flex-1 border-t border-slate-200/80"></div>
+              </div>
+              <button
+                type="button"
+                onClick={() => { setShowManualLogin(true); setError(''); }}
+                className="text-sm font-semibold text-slate-600 hover:text-violet-600 transition-colors"
+              >
+                Sign in with your own account →
+              </button>
+            </div>
+          </>
+        )}
+
+        {/* Direct sign-in when demo mode is disabled */}
+        {!DEMO_MODE_ENABLED && (
+          <div className="flex flex-col items-center gap-4">
+            <button
+              type="button"
+              onClick={() => { setShowManualLogin(true); setError(''); }}
+              className="px-8 py-3 rounded-xl bg-gradient-to-r from-violet-600 to-purple-600 text-white font-semibold text-sm shadow-lg shadow-violet-200/50 hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200"
+            >
+              Sign in to your account
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => { setShowManualLogin(true); setError(''); }}
-            className="text-sm font-semibold text-slate-600 hover:text-violet-600 transition-colors"
-          >
-            Sign in with your own account →
-          </button>
-        </div>
+        )}
       </div>
 
       {/* Footer */}

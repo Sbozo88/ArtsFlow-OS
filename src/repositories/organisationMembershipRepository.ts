@@ -1,7 +1,8 @@
 import { doc, getDoc, getDocs, query, runTransaction, setDoc, where } from 'firebase/firestore';
 import { BaseRepository } from './BaseRepository';
 import { db } from '../lib/firebase';
-import type { OrganisationMembership, OrganisationRole, AuthRole, MembershipStatus } from '../types';
+import type { OrganisationMembership, OrganisationRole, AuthRole, MembershipStatus, ResultSet } from '../types';
+import { OrganisationMembershipSchema } from '../schemas/entities';
 
 export function membershipDocumentId(userId: string, organisationId: string): string {
   return `mem_${userId}_${organisationId}`;
@@ -9,21 +10,23 @@ export function membershipDocumentId(userId: string, organisationId: string): st
 
 export class OrganisationMembershipRepository extends BaseRepository<OrganisationMembership> {
   constructor() {
-    super('organisationMemberships');
+    super('organisationMemberships', OrganisationMembershipSchema);
   }
 
-  async getByUserId(userId: string): Promise<OrganisationMembership[]> {
+  async getByUserId(userId: string): Promise<ResultSet<OrganisationMembership>> {
     const q = query(
       this.getCollection(),
       where('userId', '==', userId)
     );
     const snap = await getDocs(q);
-    return snap.docs.map(d => d.data() as OrganisationMembership);
+    return this.decodeResultSet(snap.docs);
   }
 
   async getByUserAndOrg(userId: string, organisationId: string): Promise<OrganisationMembership | null> {
     const canonical = await getDoc(doc(db, this.collectionName, membershipDocumentId(userId, organisationId)));
-    if (canonical.exists()) return canonical.data() as OrganisationMembership;
+    if (canonical.exists()) {
+      return this.decodeRecord(canonical.data(), canonical.id);
+    }
 
     // Temporary read compatibility for pre-3B random membership ids.
     const q = query(
@@ -33,17 +36,17 @@ export class OrganisationMembershipRepository extends BaseRepository<Organisatio
     );
     const snap = await getDocs(q);
     if (snap.empty) return null;
-    return snap.docs[0].data() as OrganisationMembership;
+    return this.decodeRecord(snap.docs[0].data(), snap.docs[0].id);
   }
 
-  async getActiveMemberships(userId: string): Promise<OrganisationMembership[]> {
+  async getActiveMemberships(userId: string): Promise<ResultSet<OrganisationMembership>> {
     const q = query(
       this.getCollection(),
       where('userId', '==', userId),
       where('membershipStatus', '==', 'active')
     );
     const snap = await getDocs(q);
-    return snap.docs.map(d => d.data() as OrganisationMembership);
+    return this.decodeResultSet(snap.docs);
   }
 
   async getDefaultMembership(userId: string): Promise<OrganisationMembership | null> {
@@ -54,7 +57,7 @@ export class OrganisationMembershipRepository extends BaseRepository<Organisatio
     );
     const snap = await getDocs(q);
     if (snap.empty) return null;
-    return snap.docs[0].data() as OrganisationMembership;
+    return this.decodeRecord(snap.docs[0].data(), snap.docs[0].id);
   }
 
   async createMembership(

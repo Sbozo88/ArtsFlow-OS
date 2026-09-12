@@ -1,9 +1,11 @@
 import { organisationCalendarPeriodRepository } from '../repositories/organisationCalendarPeriodRepository';
 import { auditService } from './auditService';
+import { filterResultSet } from '../types';
 import type { 
   OrganisationCalendarPeriod, 
   CalendarPeriodType, 
-  CalendarPeriodStatus 
+  CalendarPeriodStatus,
+  ResultSet,
 } from '../types';
 
 export interface CreateCalendarPeriodInput {
@@ -126,12 +128,14 @@ export const calendarPeriodService = {
     );
   },
 
-  async getPeriods(organisationId: string, year?: number): Promise<OrganisationCalendarPeriod[]> {
+  async getPeriods(organisationId: string, year?: number): Promise<ResultSet<OrganisationCalendarPeriod>> {
     if (year) {
       return organisationCalendarPeriodRepository.getByYear(organisationId, year);
     }
     const all = await organisationCalendarPeriodRepository.getByOrganisation(organisationId);
-    return all.filter(p => p.periodStatus !== 'archived').sort((a, b) => a.startDate.localeCompare(b.startDate));
+    const filtered = filterResultSet(all, p => p.periodStatus !== 'archived');
+    filtered.sort((a, b) => a.startDate.localeCompare(b.startDate));
+    return filtered;
   },
 
   /**

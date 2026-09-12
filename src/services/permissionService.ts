@@ -144,6 +144,10 @@ export const permissionService = {
     }
 
     // 2. Legacy direct invocation can(user, permission)
+    // @deprecated — This branch evaluates permissions from user.role without
+    // requiring an active organisation membership context. All callers should
+    // be migrated to the context-based invocation pattern ({ membership,
+    // activeOrganisation, permission }) to enforce tenant isolation.
     const user = contextOrUser as (AuthUser | { role?: AuthRole; platformRole?: PlatformRole } | null);
     if (!user || !legacyPermission) return false;
 

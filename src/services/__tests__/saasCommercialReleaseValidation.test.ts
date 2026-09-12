@@ -37,16 +37,16 @@ vi.mock('firebase/firestore', () => ({
   where: vi.fn(),
   limit: vi.fn(),
   orderBy: vi.fn(),
-  getDocs: vi.fn().mockResolvedValue({ docs: [], forEach: vi.fn() }),
+  getDocs: vi.fn().mockResolvedValue(({ docs: [], forEach: vi.fn() }) as any),
   doc: vi.fn(),
-  getDoc: vi.fn().mockResolvedValue({
+  getDoc: vi.fn().mockResolvedValue(({
     exists: () => true,
     data: () => ({
       organisationId: 'org_johannesburg_ballet',
       profileCompleted: true,
       settingsConfigured: true
     })
-  }),
+  }) as any),
   setDoc: vi.fn(),
   updateDoc: vi.fn()
 }));
@@ -232,19 +232,19 @@ describe('FAST PHASE 6: ArtsFlow OS v1.1 SaaS Commercial Release Validation Suit
       id === testOrgId ? currentSub : null
     );
     vi.mocked(organisationUsageRepository.getByOrganisation).mockImplementation(async (id) =>
-      id === testOrgId ? [currentUsage] : []
+      (id === testOrgId ? [currentUsage] : []) as any
     );
     vi.mocked(organisationUsageRepository.getOrCreate).mockImplementation(async (id) =>
       id === testOrgId ? currentUsage : currentUsage
     );
     vi.mocked(organisationMembershipRepository.getByOrganisation).mockImplementation(async (id) =>
-      id === testOrgId ? currentMemberships : []
+      (id === testOrgId ? currentMemberships : []) as any
     );
     vi.mocked(subscriptionPlanRepository.getById).mockImplementation(async (id) =>
       id === 'plan_pro' ? mockProPlan : mockStarterPlan
     );
-    vi.mocked(subscriptionPlanRepository.getAll).mockResolvedValue([mockStarterPlan, mockProPlan]);
-    vi.mocked(subscriptionPlanService.listPlans).mockResolvedValue([mockStarterPlan, mockProPlan]);
+    vi.mocked(subscriptionPlanRepository.getAll).mockResolvedValue(([mockStarterPlan, mockProPlan]) as any);
+    vi.mocked(subscriptionPlanService.listPlans).mockResolvedValue(([mockStarterPlan, mockProPlan]) as any);
     vi.mocked(subscriptionResolverService.getEffectivePlanId).mockImplementation(async (id) =>
       id === testOrgId ? currentSub.planId : 'plan_starter'
     );

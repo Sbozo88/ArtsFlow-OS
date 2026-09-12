@@ -62,6 +62,7 @@ export const sessionRepertoireService = {
   },
 
   async getSessionRepertoire(orgId: string): Promise<SessionRepertoire[]> {
-    return sessionRepertoireRepository.getByOrganisation(orgId);
+    const result = await sessionRepertoireRepository.getByOrganisation(orgId);
+    return result;
   }
 };

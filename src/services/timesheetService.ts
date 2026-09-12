@@ -3,11 +3,13 @@ import { timesheetEntryRepository } from '../repositories/timesheetEntryReposito
 import { staffWorkRecordRepository } from '../repositories/staffWorkRecordRepository';
 import { staffRepository } from '../repositories/staffRepository';
 import { auditService } from './auditService';
+import { emptyResultSet } from '../types';
 import type { 
   Timesheet, 
   TimesheetEntry, 
   TimesheetStatus, 
-  TimesheetHoursSummary 
+  TimesheetHoursSummary,
+  ResultSet,
 } from '../types';
 
 export interface CreateTimesheetInput {
@@ -243,9 +245,9 @@ export const timesheetService = {
   async getTimesheetWithEntries(
     organisationId: string,
     timesheetId: string
-  ): Promise<{ timesheet: Timesheet | null; entries: TimesheetEntry[] }> {
+  ): Promise<{ timesheet: Timesheet | null; entries: ResultSet<TimesheetEntry> }> {
     const timesheet = await timesheetRepository.getById(organisationId, timesheetId);
-    if (!timesheet) return { timesheet: null, entries: [] };
+    if (!timesheet) return { timesheet: null, entries: emptyResultSet<TimesheetEntry>() };
 
     const entries = await timesheetEntryRepository.getByTimesheetId(organisationId, timesheetId);
     return { timesheet, entries };
@@ -254,14 +256,14 @@ export const timesheetService = {
   /**
    * Gets all timesheets for a staff member.
    */
-  async getTimesheetsForStaff(organisationId: string, staffId: string): Promise<Timesheet[]> {
+  async getTimesheetsForStaff(organisationId: string, staffId: string): Promise<ResultSet<Timesheet>> {
     return timesheetRepository.getByStaffId(organisationId, staffId);
   },
 
   /**
    * Gets timesheets awaiting verification or approval.
    */
-  async getTimesheetsPendingReview(organisationId: string): Promise<Timesheet[]> {
+  async getTimesheetsPendingReview(organisationId: string): Promise<ResultSet<Timesheet>> {
     return timesheetRepository.getPendingReview(organisationId);
   }
 };

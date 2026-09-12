@@ -78,6 +78,7 @@ export const musicAssessmentService = {
   },
 
   async getAssessments(orgId: string): Promise<MusicAssessment[]> {
-    return musicAssessmentRepository.getByOrganisation(orgId);
+    const result = await musicAssessmentRepository.getByOrganisation(orgId);
+    return result;
   }
 };

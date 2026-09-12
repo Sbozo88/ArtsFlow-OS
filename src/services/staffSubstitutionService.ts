@@ -4,7 +4,7 @@ import { staffRepository } from '../repositories/staffRepository';
 import { staffAvailabilityService } from './staffAvailabilityService';
 import { notificationService } from './automation/notificationService';
 import { auditService } from './auditService';
-import type { StaffSubstitution, SubstitutionStatus } from '../types';
+import type { StaffSubstitution, SubstitutionStatus, ResultSet } from '../types';
 
 export interface RequestSubstitutionInput {
   sessionId: string;
@@ -182,14 +182,14 @@ export const staffSubstitutionService = {
   /**
    * Retrieves all substitutions for a session.
    */
-  async getSubstitutionsForSession(organisationId: string, sessionId: string): Promise<StaffSubstitution[]> {
+  async getSubstitutionsForSession(organisationId: string, sessionId: string): Promise<ResultSet<StaffSubstitution>> {
     return staffSubstitutionRepository.getBySessionId(organisationId, sessionId);
   },
 
   /**
    * Retrieves all substitutions for a staff member.
    */
-  async getSubstitutionsForStaff(organisationId: string, staffId: string): Promise<StaffSubstitution[]> {
+  async getSubstitutionsForStaff(organisationId: string, staffId: string): Promise<ResultSet<StaffSubstitution>> {
     return staffSubstitutionRepository.getByStaffId(organisationId, staffId);
   }
 };

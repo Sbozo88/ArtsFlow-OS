@@ -4,7 +4,8 @@ import { auditService } from './auditService';
 import type { 
   StaffAvailability, 
   AvailabilityType, 
-  AvailabilityStatus 
+  AvailabilityStatus,
+  ResultSet,
 } from '../types';
 
 export interface SetStaffAvailabilityInput {
@@ -58,7 +59,7 @@ export const staffAvailabilityService = {
   /**
    * Retrieves availability records for a staff member.
    */
-  async getAvailabilityForStaff(organisationId: string, staffId: string): Promise<StaffAvailability[]> {
+  async getAvailabilityForStaff(organisationId: string, staffId: string): Promise<ResultSet<StaffAvailability>> {
     return staffAvailabilityRepository.getByStaffId(organisationId, staffId);
   },
 

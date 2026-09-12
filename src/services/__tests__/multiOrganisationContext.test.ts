@@ -137,9 +137,9 @@ describe('SaaS 3B: Multi-Organisation Users & Membership Switching Suite', () =>
 
   describe('2. Active Organisation Resolution Lifecycle', () => {
     it('1 user / 1 organisation: automatically selects organisation without prompting', async () => {
-      vi.spyOn(organisationMembershipRepository, 'getActiveMemberships').mockResolvedValue([membershipA]);
-      vi.spyOn(organisationRepository, 'getById').mockResolvedValue(orgA);
-      vi.spyOn(userPreferencesRepository, 'get').mockResolvedValue(null);
+      vi.spyOn(organisationMembershipRepository, 'getActiveMemberships').mockResolvedValue(([membershipA]) as any);
+      vi.spyOn(organisationRepository, 'getById').mockResolvedValue((orgA) as any);
+      vi.spyOn(userPreferencesRepository, 'get').mockResolvedValue((null) as any);
 
       const resolved = await tenantContextService.resolveActiveOrganisation(userId);
       expect(resolved.organisationId).toBe('org_a');
@@ -148,14 +148,14 @@ describe('SaaS 3B: Multi-Organisation Users & Membership Switching Suite', () =>
     });
 
     it('1 user / 2 organisations: prioritizes lastActiveOrganisationId preference if active', async () => {
-      vi.spyOn(organisationMembershipRepository, 'getActiveMemberships').mockResolvedValue([membershipA, membershipB]);
+      vi.spyOn(organisationMembershipRepository, 'getActiveMemberships').mockResolvedValue(([membershipA, membershipB]) as any);
       vi.spyOn(organisationRepository, 'getById').mockImplementation(async (id) => id === 'org_b' ? orgB : orgA);
-      vi.spyOn(userPreferencesRepository, 'get').mockResolvedValue({
+      vi.spyOn(userPreferencesRepository, 'get').mockResolvedValue(({
         id: userId,
         userId,
         lastActiveOrganisationId: 'org_b',
         updatedAt: '2026-02-15T00:00:00Z'
-      });
+      }) as any);
 
       const resolved = await tenantContextService.resolveActiveOrganisation(userId);
       expect(resolved.organisationId).toBe('org_b');
@@ -164,14 +164,14 @@ describe('SaaS 3B: Multi-Organisation Users & Membership Switching Suite', () =>
     });
 
     it('1 user / multiple organisations: falls back to isDefaultOrganisation when no preference matches', async () => {
-      vi.spyOn(organisationMembershipRepository, 'getActiveMemberships').mockResolvedValue([membershipA, membershipB]);
+      vi.spyOn(organisationMembershipRepository, 'getActiveMemberships').mockResolvedValue(([membershipA, membershipB]) as any);
       vi.spyOn(organisationRepository, 'getById').mockImplementation(async (id) => id === 'org_a' ? orgA : orgB);
-      vi.spyOn(userPreferencesRepository, 'get').mockResolvedValue({
+      vi.spyOn(userPreferencesRepository, 'get').mockResolvedValue(({
         id: userId,
         userId,
         lastActiveOrganisationId: 'org_unknown',
         updatedAt: '2026-02-15T00:00:00Z'
-      });
+      }) as any);
 
       const resolved = await tenantContextService.resolveActiveOrganisation(userId);
       expect(resolved.organisationId).toBe('org_a');
@@ -186,8 +186,8 @@ describe('SaaS 3B: Multi-Organisation Users & Membership Switching Suite', () =>
         isDefaultOrganisation: false
       }));
 
-      vi.spyOn(organisationMembershipRepository, 'getActiveMemberships').mockResolvedValue(memberships);
-      vi.spyOn(userPreferencesRepository, 'get').mockResolvedValue(null);
+      vi.spyOn(organisationMembershipRepository, 'getActiveMemberships').mockResolvedValue((memberships) as any);
+      vi.spyOn(userPreferencesRepository, 'get').mockResolvedValue((null) as any);
 
       const resolved = await tenantContextService.resolveActiveOrganisation(userId);
       expect(resolved.organisationId).toBeNull();
@@ -195,7 +195,7 @@ describe('SaaS 3B: Multi-Organisation Users & Membership Switching Suite', () =>
     });
 
     it('0 active memberships: returns null context and does not send user into arbitrary organisation', async () => {
-      vi.spyOn(organisationMembershipRepository, 'getActiveMemberships').mockResolvedValue([]);
+      vi.spyOn(organisationMembershipRepository, 'getActiveMemberships').mockResolvedValue(([]) as any);
       const resolved = await tenantContextService.resolveActiveOrganisation(userId);
       expect(resolved.organisationId).toBeNull();
       expect(resolved.requiresSelection).toBe(false);
@@ -204,8 +204,8 @@ describe('SaaS 3B: Multi-Organisation Users & Membership Switching Suite', () =>
 
   describe('3. Switch Organisation Validation & Tenant Isolation', () => {
     it('permits switching to active operational organisation', async () => {
-      vi.spyOn(organisationMembershipRepository, 'getByUserAndOrg').mockResolvedValue(membershipA);
-      vi.spyOn(organisationRepository, 'getById').mockResolvedValue(orgA);
+      vi.spyOn(organisationMembershipRepository, 'getByUserAndOrg').mockResolvedValue((membershipA) as any);
+      vi.spyOn(organisationRepository, 'getById').mockResolvedValue((orgA) as any);
 
       const result = await tenantContextService.validateOrganisationSwitch(userId, 'org_a');
       expect(result.allowed).toBe(true);
@@ -213,8 +213,8 @@ describe('SaaS 3B: Multi-Organisation Users & Membership Switching Suite', () =>
     });
 
     it('permits switching to trial organisation', async () => {
-      vi.spyOn(organisationMembershipRepository, 'getByUserAndOrg').mockResolvedValue(membershipB);
-      vi.spyOn(organisationRepository, 'getById').mockResolvedValue(orgB);
+      vi.spyOn(organisationMembershipRepository, 'getByUserAndOrg').mockResolvedValue((membershipB) as any);
+      vi.spyOn(organisationRepository, 'getById').mockResolvedValue((orgB) as any);
 
       const result = await tenantContextService.validateOrganisationSwitch(userId, 'org_b');
       expect(result.allowed).toBe(true);
@@ -222,12 +222,12 @@ describe('SaaS 3B: Multi-Organisation Users & Membership Switching Suite', () =>
     });
 
     it('blocks switching when membership is disabled', async () => {
-      vi.spyOn(organisationMembershipRepository, 'getByUserAndOrg').mockResolvedValue({
+      vi.spyOn(organisationMembershipRepository, 'getByUserAndOrg').mockResolvedValue(({
         ...membershipA,
         membershipStatus: 'disabled',
         disabledAt: '2026-02-10T00:00:00Z'
-      });
-      vi.spyOn(organisationRepository, 'getById').mockResolvedValue(orgA);
+      }) as any);
+      vi.spyOn(organisationRepository, 'getById').mockResolvedValue((orgA) as any);
 
       const result = await tenantContextService.validateOrganisationSwitch(userId, 'org_a');
       expect(result.allowed).toBe(false);
@@ -235,12 +235,12 @@ describe('SaaS 3B: Multi-Organisation Users & Membership Switching Suite', () =>
     });
 
     it('blocks switching when membership is revoked', async () => {
-      vi.spyOn(organisationMembershipRepository, 'getByUserAndOrg').mockResolvedValue({
+      vi.spyOn(organisationMembershipRepository, 'getByUserAndOrg').mockResolvedValue(({
         ...membershipA,
         membershipStatus: 'revoked',
         revokedAt: '2026-02-10T00:00:00Z'
-      });
-      vi.spyOn(organisationRepository, 'getById').mockResolvedValue(orgA);
+      }) as any);
+      vi.spyOn(organisationRepository, 'getById').mockResolvedValue((orgA) as any);
 
       const result = await tenantContextService.validateOrganisationSwitch(userId, 'org_a');
       expect(result.allowed).toBe(false);
@@ -248,8 +248,8 @@ describe('SaaS 3B: Multi-Organisation Users & Membership Switching Suite', () =>
     });
 
     it('blocks switching when organisation is suspended', async () => {
-      vi.spyOn(organisationMembershipRepository, 'getByUserAndOrg').mockResolvedValue(membershipC);
-      vi.spyOn(organisationRepository, 'getById').mockResolvedValue(orgC);
+      vi.spyOn(organisationMembershipRepository, 'getByUserAndOrg').mockResolvedValue((membershipC) as any);
+      vi.spyOn(organisationRepository, 'getById').mockResolvedValue((orgC) as any);
 
       const result = await tenantContextService.validateOrganisationSwitch(userId, 'org_c');
       expect(result.allowed).toBe(false);
@@ -257,8 +257,8 @@ describe('SaaS 3B: Multi-Organisation Users & Membership Switching Suite', () =>
     });
 
     it('blocks switching when user has no membership in target organisation', async () => {
-      vi.spyOn(organisationMembershipRepository, 'getByUserAndOrg').mockResolvedValue(null);
-      vi.spyOn(organisationRepository, 'getById').mockResolvedValue(orgA);
+      vi.spyOn(organisationMembershipRepository, 'getByUserAndOrg').mockResolvedValue((null) as any);
+      vi.spyOn(organisationRepository, 'getById').mockResolvedValue((orgA) as any);
 
       const result = await tenantContextService.validateOrganisationSwitch(userId, 'org_unknown');
       expect(result.allowed).toBe(false);
@@ -288,8 +288,8 @@ describe('SaaS 3B: Multi-Organisation Users & Membership Switching Suite', () =>
 
     it('super admin cannot perform school operations in a tenant without an active OrganisationMembership', async () => {
       const superAdminId = 'usr_super_platform';
-      vi.spyOn(organisationMembershipRepository, 'getByUserAndOrg').mockResolvedValue(null);
-      vi.spyOn(organisationRepository, 'getById').mockResolvedValue(orgA);
+      vi.spyOn(organisationMembershipRepository, 'getByUserAndOrg').mockResolvedValue((null) as any);
+      vi.spyOn(organisationRepository, 'getById').mockResolvedValue((orgA) as any);
 
       const canOperate = await tenantContextService.guardOrganisationOperation(superAdminId, 'org_a', 'attendance.write');
       expect(canOperate).toBe(false);
@@ -298,8 +298,8 @@ describe('SaaS 3B: Multi-Organisation Users & Membership Switching Suite', () =>
 
   describe('5. Default Organisation Atomic Mutation & Audit', () => {
     it('sets default organisation and emits audit log', async () => {
-      const setDefaultSpy = vi.spyOn(organisationMembershipRepository, 'setDefaultOrganisation').mockResolvedValue(undefined);
-      const auditSpy = vi.spyOn(auditService, 'log').mockResolvedValue(undefined);
+      const setDefaultSpy = vi.spyOn(organisationMembershipRepository, 'setDefaultOrganisation').mockResolvedValue((undefined) as any);
+      const auditSpy = vi.spyOn(auditService, 'log').mockResolvedValue((undefined) as any);
 
       await tenantContextService.setDefaultOrganisation(userId, 'org_b', userId);
 
@@ -311,7 +311,7 @@ describe('SaaS 3B: Multi-Organisation Users & Membership Switching Suite', () =>
     });
 
     it('records organisation switch with audit log containing previous and next organisation', async () => {
-      const auditSpy = vi.spyOn(auditService, 'log').mockResolvedValue(undefined);
+      const auditSpy = vi.spyOn(auditService, 'log').mockResolvedValue((undefined) as any);
 
       await tenantContextService.recordOrganisationSwitch(userId, 'org_a', 'org_b', userId);
 

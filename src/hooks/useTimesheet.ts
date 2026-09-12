@@ -30,8 +30,8 @@ export function useTimesheet(timesheetId?: string) {
       setError(null);
       const data = await timesheetService.getTimesheetWithEntries(organisationId, timesheetId);
       setTimesheet(data.timesheet);
-      setEntries(data.entries);
-      setBreakdown(timesheetService.calculateHoursBreakdown(data.entries));
+      setEntries(data.entries as TimesheetEntry[]);
+      setBreakdown(timesheetService.calculateHoursBreakdown(data.entries as TimesheetEntry[]));
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Failed to load timesheet details';
       setError(msg);
@@ -54,8 +54,8 @@ export function useTimesheet(timesheetId?: string) {
         const data = await timesheetService.getTimesheetWithEntries(organisationId, timesheetId);
         if (mounted) {
           setTimesheet(data.timesheet);
-          setEntries(data.entries);
-          setBreakdown(timesheetService.calculateHoursBreakdown(data.entries));
+          setEntries(data.entries as TimesheetEntry[]);
+          setBreakdown(timesheetService.calculateHoursBreakdown(data.entries as TimesheetEntry[]));
         }
       } catch (err: unknown) {
         if (mounted) {

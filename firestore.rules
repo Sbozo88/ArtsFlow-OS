@@ -307,6 +307,33 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Stage 5 trusted-backend records. Admin SDK writes bypass these rules;
+    // browser clients can inspect authorised outcomes but cannot forge them.
+    match /trustedAuditEvents/{eventId} {
+      allow read: if isPlatformAdmin() || (
+        inOrganisationOnRead() && isAdminFor(resource.data.organisationId)
+      );
+      allow create, update, delete: if false;
+    }
+
+    match /trustedActions/{actionId} {
+      allow read: if isPlatformAdmin() || (
+        inOrganisationOnRead() && isAdminFor(resource.data.organisationId)
+      );
+      allow create, update, delete: if false;
+    }
+
+    match /trustedIdempotency/{commandId} {
+      allow read, write: if false;
+    }
+
+    match /importJobs/{jobId} {
+      allow read: if isPlatformAdmin() || (
+        inOrganisationOnRead() && isAdminFor(resource.data.organisationId)
+      );
+      allow create, update, delete: if false;
+    }
+
     match /invoiceCounters/{counterId} {
       allow get: if isFinanceFor(resource.data.organisationId);
       allow list: if false;
@@ -368,11 +395,14 @@ service cloud.firestore {
         && request.resource.data.membershipStatus == 'active'
         && request.resource.data.status == 'active'
       );
-      allow update: if isPlatformAdmin() || (
-        inOrganisationOnUpdate()
-        && isAdminFor(resource.data.organisationId)
-        && request.resource.data.role != 'super_admin'
-      );
+      // Role and membership-status changes are trusted-backend operations.
+      // A member may only maintain non-authority preference fields directly.
+      allow update: if signedIn()
+        && resource.data.userId == request.auth.uid
+        && inOrganisationOnUpdate()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'isDefaultOrganisation', 'lastActiveAt', 'updatedAt', 'updatedBy'
+        ]);
       allow delete: if false;
     }
 

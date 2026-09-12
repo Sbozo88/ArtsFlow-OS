@@ -14,7 +14,8 @@ export const guardianService = {
   },
 
   async getGuardians(orgId: string): Promise<Guardian[]> {
-    return guardianRepository.getByOrganisation(orgId);
+    const result = await guardianRepository.getByOrganisation(orgId);
+    return result;
   },
 
   async getGuardian(orgId: string, id: string): Promise<Guardian | null> {

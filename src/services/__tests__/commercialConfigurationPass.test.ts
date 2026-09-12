@@ -99,9 +99,9 @@ describe('Commercial Configuration Pass — Starter vs. Professional Entitlement
 
   describe('2. Starter Plan Entitlements & Boundaries', () => {
     beforeEach(() => {
-      vi.spyOn(organisationRepository, 'getById').mockResolvedValue(mockStarterOrg);
-      vi.spyOn(subscriptionPlanRepository, 'getById').mockResolvedValue(null); // Fall back to STANDARD_PLANS
-      vi.spyOn(organisationEntitlementOverrideRepository, 'getByOrganisation').mockResolvedValue([]);
+      vi.spyOn(organisationRepository, 'getById').mockResolvedValue((mockStarterOrg) as any);
+      vi.spyOn(subscriptionPlanRepository, 'getById').mockResolvedValue((null) as any); // Fall back to STANDARD_PLANS
+      vi.spyOn(organisationEntitlementOverrideRepository, 'getByOrganisation').mockResolvedValue(([]) as any);
     });
 
     it('enables core administration and guardian portal', async () => {
@@ -155,9 +155,9 @@ describe('Commercial Configuration Pass — Starter vs. Professional Entitlement
 
   describe('3. Professional Plan Entitlements & Boundaries', () => {
     beforeEach(() => {
-      vi.spyOn(organisationRepository, 'getById').mockResolvedValue(mockProOrg);
-      vi.spyOn(subscriptionPlanRepository, 'getById').mockResolvedValue(null);
-      vi.spyOn(organisationEntitlementOverrideRepository, 'getByOrganisation').mockResolvedValue([]);
+      vi.spyOn(organisationRepository, 'getById').mockResolvedValue((mockProOrg) as any);
+      vi.spyOn(subscriptionPlanRepository, 'getById').mockResolvedValue((null) as any);
+      vi.spyOn(organisationEntitlementOverrideRepository, 'getByOrganisation').mockResolvedValue(([]) as any);
     });
 
     it('enables full operational spectrum including Events, Transport, Consent, and Automation', async () => {
@@ -209,9 +209,9 @@ describe('Commercial Configuration Pass — Starter vs. Professional Entitlement
         status: 'active'
       };
 
-      vi.spyOn(subscriptionRepository, 'getPrimarySubscription').mockResolvedValue(trialSub);
-      vi.spyOn(subscriptionPlanRepository, 'getById').mockResolvedValue(null);
-      vi.spyOn(organisationEntitlementOverrideRepository, 'getByOrganisation').mockResolvedValue([]);
+      vi.spyOn(subscriptionRepository, 'getPrimarySubscription').mockResolvedValue((trialSub) as any);
+      vi.spyOn(subscriptionPlanRepository, 'getById').mockResolvedValue((null) as any);
+      vi.spyOn(organisationEntitlementOverrideRepository, 'getByOrganisation').mockResolvedValue(([]) as any);
 
       // Verify trial on plan_professional has events.core and automation.core
       const hasEvents = await entitlementResolverService.hasFeature('org_new_trial', 'events.core');
@@ -248,7 +248,7 @@ describe('Commercial Configuration Pass — Starter vs. Professional Entitlement
     });
 
     it('blocks incrementing when at 100% limit with PlanLimitExceededError', async () => {
-      vi.spyOn(organisationUsageRepository, 'getOrCreate').mockResolvedValue({
+      vi.spyOn(organisationUsageRepository, 'getOrCreate').mockResolvedValue(({
         id: 'usage_starter',
         organisationId: ORG_STARTER,
         billingPeriod: '2026-03',
@@ -263,8 +263,8 @@ describe('Commercial Configuration Pass — Starter vs. Professional Entitlement
         createdBy: 'system',
         updatedBy: 'system',
         status: 'active'
-      });
-      vi.spyOn(entitlementResolverService, 'getLimit').mockResolvedValue(100);
+      }) as any);
+      vi.spyOn(entitlementResolverService, 'getLimit').mockResolvedValue((100) as any);
 
       await expect(
         usageMeteringService.assertWithinLimit(ORG_STARTER, 'limits.learners', 1)
@@ -274,9 +274,9 @@ describe('Commercial Configuration Pass — Starter vs. Professional Entitlement
 
   describe('6. Legacy Full Compatibility', () => {
     it('preserves complete unmetered access for plan_legacy_full', async () => {
-      vi.spyOn(organisationRepository, 'getById').mockResolvedValue(mockLegacyOrg);
-      vi.spyOn(subscriptionPlanRepository, 'getById').mockResolvedValue(null);
-      vi.spyOn(organisationEntitlementOverrideRepository, 'getByOrganisation').mockResolvedValue([]);
+      vi.spyOn(organisationRepository, 'getById').mockResolvedValue((mockLegacyOrg) as any);
+      vi.spyOn(subscriptionPlanRepository, 'getById').mockResolvedValue((null) as any);
+      vi.spyOn(organisationEntitlementOverrideRepository, 'getByOrganisation').mockResolvedValue(([]) as any);
 
       expect(await entitlementResolverService.hasFeature(ORG_LEGACY, 'events.core')).toBe(true);
       expect(await entitlementResolverService.hasFeature(ORG_LEGACY, 'automation.core')).toBe(true);
@@ -286,9 +286,9 @@ describe('Commercial Configuration Pass — Starter vs. Professional Entitlement
 
   describe('7. Idempotent Commercial Reconciliation', () => {
     it('reconciles features, plans, entitlements, and prices idempotently', async () => {
-      vi.spyOn(platformFeatureRepository, 'getByKey').mockResolvedValue(null);
+      vi.spyOn(platformFeatureRepository, 'getByKey').mockResolvedValue((null) as any);
       vi.spyOn(platformFeatureRepository, 'save').mockResolvedValue();
-      vi.spyOn(subscriptionPlanRepository, 'getById').mockResolvedValue(null);
+      vi.spyOn(subscriptionPlanRepository, 'getById').mockResolvedValue((null) as any);
       vi.spyOn(subscriptionPlanRepository, 'save').mockResolvedValue();
       vi.spyOn(planEntitlementRepository, 'save').mockResolvedValue();
       vi.spyOn(planPriceRepository, 'save').mockResolvedValue();

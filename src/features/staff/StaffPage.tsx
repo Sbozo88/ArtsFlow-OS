@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { useStaff } from '../../hooks/useStaff';
 import { useAuth } from '../../contexts/AuthContext';
 import { staffService } from '../../services/staffService';
-import { Plus, Search, Trash2, Edit } from 'lucide-react';
+import { Plus, Search, Trash2, Edit, Download } from 'lucide-react';
+import { bulkExportService } from '../../services/bulkExportService';
 
 export const StaffPage: React.FC = () => {
   const { staff, loading, error } = useStaff();
@@ -78,9 +79,14 @@ export const StaffPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <h1 className="text-2xl font-bold text-slate-800">Staff Members</h1>
-        <button onClick={() => setIsModalOpen(true)} className="btn btn-primary flex items-center gap-2">
-          <Plus className="w-4 h-4" /> Add Staff
-        </button>
+        <div className="flex gap-2">
+          <button onClick={() => bulkExportService.exportToCsv(filteredStaff, { filename: 'staff_export.csv' })} className="btn flex items-center gap-2 border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 px-4 py-2 rounded-md font-medium">
+            <Download className="w-4 h-4" /> Export
+          </button>
+          <button onClick={() => setIsModalOpen(true)} className="btn btn-primary flex items-center gap-2">
+            <Plus className="w-4 h-4" /> Add Staff
+          </button>
+        </div>
       </div>
 
       <div className="flex gap-4 items-center bg-white p-4 rounded-lg shadow-sm border border-slate-200">

@@ -18,7 +18,8 @@ export const programmeService = {
   },
 
   async getProgrammes(orgId: string): Promise<Programme[]> {
-    return programmeRepository.getByOrganisation(orgId);
+    const result = await programmeRepository.getByOrganisation(orgId);
+    return result;
   },
 
   async getProgramme(orgId: string, id: string): Promise<Programme | null> {

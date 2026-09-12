@@ -109,6 +109,7 @@ export const costumeAllocationService = {
   },
 
   async getCostumeAllocations(orgId: string): Promise<CostumeAllocation[]> {
-    return costumeAllocationRepository.getByOrganisation(orgId);
+    const rs = await costumeAllocationRepository.getByOrganisation(orgId);
+    return rs;
   }
 };

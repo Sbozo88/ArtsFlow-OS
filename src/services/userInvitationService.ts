@@ -6,6 +6,7 @@ import { staffRepository } from '../repositories/staffRepository';
 import { auditService } from './auditService';
 import { customerLifecycleService } from './customerLifecycleService';
 import { usageMeteringService } from './usageMeteringService';
+import { trustedBackendService } from './trustedBackendService';
 import type { 
   OrganisationInvitation, 
   OrganisationMembership, 
@@ -236,7 +237,7 @@ export const userInvitationService = {
    */
   async changeUserRole(
     organisationId: string,
-    actorId: string,
+    _actorId: string,
     membershipId: string,
     newRole: AuthRole
   ): Promise<void> {
@@ -252,24 +253,15 @@ export const userInvitationService = {
       }
     }
 
-    const batch = writeBatch(db);
-    batch.update(doc(db, 'organisationMemberships', membershipId), {
-      role: newRole,
-      updatedAt: new Date().toISOString(),
-      updatedBy: actorId
-    });
-    batch.update(doc(db, 'users', existing.userId), { role: newRole });
-    await batch.commit();
-
-    await auditService.log(
+    if (newRole === 'super_admin' || newRole === 'guardian' || newRole === 'learner') {
+      throw new Error('Unsupported organisation role.');
+    }
+    await trustedBackendService.changeMembershipRole({
       organisationId,
-      actorId,
-      'CHANGE_USER_ROLE',
-      'organisationMembership',
       membershipId,
-      existing,
-      { previousRole: existing.role, newRole }
-    );
+      newRole,
+      idempotencyKey: crypto.randomUUID(),
+    });
   },
 
   /**

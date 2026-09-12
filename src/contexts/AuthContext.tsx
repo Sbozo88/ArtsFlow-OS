@@ -14,6 +14,7 @@ import { tenantAccessService } from '../services/tenantAccessService';
 import { tenantContextService } from '../services/tenantContextService';
 import { entitlementResolverService } from '../services/entitlementResolverService';
 import { organisationSettingsService } from '../services/organisationSettingsService';
+import { AuthUserSchema } from '../schemas/entities';
 
 interface AuthContextType {
   user: FirebaseUser | null;
@@ -64,10 +65,30 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   ) => {
     try {
       const userDoc = await getDoc(doc(db, 'users', uid));
-      const userData = userDoc.exists() ? userDoc.data() : null;
+      let userData = userDoc.exists() ? userDoc.data() : null;
 
-      // 1. Resolve Platform Role
-      const platformRole: PlatformRole = userData?.platformRole || (userData?.role === 'super_admin' ? 'super_admin' : null);
+      if (userData) {
+        const parsed = AuthUserSchema.safeParse(userData);
+        if (parsed.success) {
+          userData = parsed.data;
+        } else {
+          console.warn(`[AuthContext] User data failed validation for uid ${uid}:`, parsed.error);
+          // Allow it to proceed as null or we can keep it as is. We'll set it to parsed.data but cast it
+          // Actually, let's just log and keep going with it if needed, or strictly use parsed.data.
+          // Wait, if it fails, it's corrupt.
+          userData = null;
+        }
+      }
+
+      // 1. Resolve Platform Role — exclusively from the dedicated platformRole field.
+      // The legacy users/{uid}.role field is NOT an authorization input for platform access.
+      const platformRole: PlatformRole = userData?.platformRole ?? null;
+      if (!platformRole && userData?.role === 'super_admin') {
+        console.warn(
+          `[AuthContext] User ${uid} has legacy role 'super_admin' but no platformRole field. ` +
+          `Platform access denied. Migrate this user's document to include platformRole: 'super_admin'.`
+        );
+      }
 
       // 2. Fetch User Memberships
       let userMemberships: OrganisationMembership[] = [];

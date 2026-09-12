@@ -62,7 +62,7 @@ vi.mock('../../repositories/organisationRepository', () => ({
 vi.mock('../billing/subscriptionResolverService', () => ({
   subscriptionResolverService: {
     getCurrentSubscription: vi.fn(),
-    getEffectivePlanId: vi.fn().mockResolvedValue('plan_growth'),
+    getEffectivePlanId: vi.fn().mockResolvedValue(('plan_growth') as any),
     isSubscriptionOperational: vi.fn().mockReturnValue(true)
   }
 }));
@@ -149,9 +149,9 @@ describe('Fast Phase 4: Customer Lifecycle & Usage Metering Service', () => {
         updatedAt: new Date().toISOString()
       } as unknown as Subscription;
 
-      vi.mocked(organisationRepository.getById).mockResolvedValue(mockOrg);
-      vi.mocked(subscriptionResolverService.getCurrentSubscription).mockResolvedValue(mockSub);
-      vi.mocked(subscriptionResolverService.getEffectivePlanId).mockResolvedValue('plan_starter');
+      vi.mocked(organisationRepository.getById).mockResolvedValue((mockOrg) as any);
+      vi.mocked(subscriptionResolverService.getCurrentSubscription).mockResolvedValue((mockSub) as any);
+      vi.mocked(subscriptionResolverService.getEffectivePlanId).mockResolvedValue(('plan_starter') as any);
       vi.mocked(subscriptionResolverService.isSubscriptionOperational).mockReturnValue(true);
 
       const state = await customerLifecycleService.getLifecycleState(orgId);
@@ -177,9 +177,9 @@ describe('Fast Phase 4: Customer Lifecycle & Usage Metering Service', () => {
         updatedBy: 'test'
       } as unknown as Organisation;
 
-      vi.mocked(organisationRepository.getById).mockResolvedValue(mockOrg);
-      vi.mocked(subscriptionResolverService.getCurrentSubscription).mockResolvedValue(null);
-      vi.mocked(subscriptionResolverService.getEffectivePlanId).mockResolvedValue('plan_legacy_full');
+      vi.mocked(organisationRepository.getById).mockResolvedValue((mockOrg) as any);
+      vi.mocked(subscriptionResolverService.getCurrentSubscription).mockResolvedValue((null) as any);
+      vi.mocked(subscriptionResolverService.getEffectivePlanId).mockResolvedValue(('plan_legacy_full') as any);
       vi.mocked(subscriptionResolverService.isSubscriptionOperational).mockReturnValue(false);
 
       const state = await customerLifecycleService.getLifecycleState(orgId);
@@ -227,9 +227,9 @@ describe('Fast Phase 4: Customer Lifecycle & Usage Metering Service', () => {
         updatedAt: new Date().toISOString()
       } as unknown as Subscription;
 
-      vi.mocked(organisationRepository.getById).mockResolvedValue(mockOrg);
-      vi.mocked(subscriptionResolverService.getCurrentSubscription).mockResolvedValue(mockSub);
-      vi.mocked(subscriptionResolverService.getEffectivePlanId).mockResolvedValue('plan_starter');
+      vi.mocked(organisationRepository.getById).mockResolvedValue((mockOrg) as any);
+      vi.mocked(subscriptionResolverService.getCurrentSubscription).mockResolvedValue((mockSub) as any);
+      vi.mocked(subscriptionResolverService.getEffectivePlanId).mockResolvedValue(('plan_starter') as any);
       vi.mocked(subscriptionResolverService.isSubscriptionOperational).mockReturnValue(false);
 
       const state = await customerLifecycleService.getLifecycleState(orgId);
@@ -275,9 +275,9 @@ describe('Fast Phase 4: Customer Lifecycle & Usage Metering Service', () => {
         updatedAt: recentPastDue.toISOString()
       } as unknown as Subscription;
 
-      vi.mocked(organisationRepository.getById).mockResolvedValue(mockOrg);
-      vi.mocked(subscriptionResolverService.getCurrentSubscription).mockResolvedValue(mockSub);
-      vi.mocked(subscriptionResolverService.getEffectivePlanId).mockResolvedValue('plan_growth');
+      vi.mocked(organisationRepository.getById).mockResolvedValue((mockOrg) as any);
+      vi.mocked(subscriptionResolverService.getCurrentSubscription).mockResolvedValue((mockSub) as any);
+      vi.mocked(subscriptionResolverService.getEffectivePlanId).mockResolvedValue(('plan_growth') as any);
       vi.mocked(subscriptionResolverService.isSubscriptionOperational).mockReturnValue(true);
 
       const state = await customerLifecycleService.getLifecycleState(orgId);
@@ -301,8 +301,8 @@ describe('Fast Phase 4: Customer Lifecycle & Usage Metering Service', () => {
         automationRunsCount: 15
       });
 
-      vi.mocked(organisationUsageRepository.getByOrganisation).mockResolvedValue([mockUsage]);
-      vi.mocked(organisationUsageRepository.getOrCreate).mockResolvedValue(mockUsage);
+      vi.mocked(organisationUsageRepository.getByOrganisation).mockResolvedValue(([mockUsage]) as any);
+      vi.mocked(organisationUsageRepository.getOrCreate).mockResolvedValue((mockUsage) as any);
       vi.mocked(entitlementResolverService.getLimit).mockImplementation(async (_org, key) => {
         if (key === 'limits.learners') return 50; // 45/50 = 90% -> warning
         if (key === 'limits.staff_users') return 10; // 4/10 = 40% -> ok
@@ -340,8 +340,8 @@ describe('Fast Phase 4: Customer Lifecycle & Usage Metering Service', () => {
         automationRunsCount: 5
       });
 
-      vi.mocked(organisationUsageRepository.getByOrganisation).mockResolvedValue([mockUsage]);
-      vi.mocked(organisationUsageRepository.getOrCreate).mockResolvedValue(mockUsage);
+      vi.mocked(organisationUsageRepository.getByOrganisation).mockResolvedValue(([mockUsage]) as any);
+      vi.mocked(organisationUsageRepository.getOrCreate).mockResolvedValue((mockUsage) as any);
       vi.mocked(entitlementResolverService.getLimit).mockImplementation(async (_org, key) => {
         if (key === 'limits.learners') return 50;
         return null;
@@ -365,10 +365,10 @@ describe('Fast Phase 4: Customer Lifecycle & Usage Metering Service', () => {
         { id: 'l3', learnerStatus: 'archived' }
       ] as any);
 
-      vi.mocked(organisationMembershipRepository.getByOrganisation).mockResolvedValue([
+      vi.mocked(organisationMembershipRepository.getByOrganisation).mockResolvedValue(([
         { id: 'm1', role: 'teacher', membershipStatus: 'active' },
         { id: 'm2', role: 'admin', membershipStatus: 'active' }
-      ] as OrganisationMembership[]);
+      ] as OrganisationMembership[]) as any);
 
       vi.mocked(documentRepository.getByOrganisation).mockResolvedValue([
         { id: 'd1', fileSizeBytes: 500000 },
@@ -381,9 +381,9 @@ describe('Fast Phase 4: Customer Lifecycle & Usage Metering Service', () => {
         storageMb: 1
       });
 
-      vi.mocked(organisationUsageRepository.getOrCreate).mockResolvedValue(reconciledUsage);
-      vi.mocked(organisationUsageRepository.updateUsage).mockResolvedValue(reconciledUsage);
-      vi.mocked(entitlementResolverService.getLimit).mockResolvedValue(100);
+      vi.mocked(organisationUsageRepository.getOrCreate).mockResolvedValue((reconciledUsage) as any);
+      vi.mocked(organisationUsageRepository.updateUsage).mockResolvedValue((reconciledUsage) as any);
+      vi.mocked(entitlementResolverService.getLimit).mockResolvedValue((100) as any);
 
       const summary = await usageMeteringService.syncAllUsage(orgId, actorId);
 
@@ -401,14 +401,14 @@ describe('Fast Phase 4: Customer Lifecycle & Usage Metering Service', () => {
         storageMb: 100
       });
 
-      vi.mocked(organisationUsageRepository.getByOrganisation).mockResolvedValue([mockUsage]);
-      vi.mocked(organisationUsageRepository.getOrCreate).mockResolvedValue(mockUsage);
-      vi.mocked(entitlementResolverService.getLimit).mockResolvedValue(25); // Limit is 25!
-      vi.mocked(organisationRepository.getById).mockResolvedValue({
+      vi.mocked(organisationUsageRepository.getByOrganisation).mockResolvedValue(([mockUsage]) as any);
+      vi.mocked(organisationUsageRepository.getOrCreate).mockResolvedValue((mockUsage) as any);
+      vi.mocked(entitlementResolverService.getLimit).mockResolvedValue((25) as any); // Limit is 25!
+      vi.mocked(organisationRepository.getById).mockResolvedValue(({
         id: orgId,
         name: 'Dance Lab',
         tenantStatus: 'active'
-      } as Organisation);
+      } as Organisation) as any);
 
       await expect(
         learnerService.createLearner(orgId, actorId, {
@@ -426,14 +426,14 @@ describe('Fast Phase 4: Customer Lifecycle & Usage Metering Service', () => {
         storageMb: 100
       });
 
-      vi.mocked(organisationUsageRepository.getByOrganisation).mockResolvedValue([mockUsage]);
-      vi.mocked(organisationUsageRepository.getOrCreate).mockResolvedValue(mockUsage);
-      vi.mocked(entitlementResolverService.getLimit).mockResolvedValue(50);
-      vi.mocked(organisationRepository.getById).mockResolvedValue({
+      vi.mocked(organisationUsageRepository.getByOrganisation).mockResolvedValue(([mockUsage]) as any);
+      vi.mocked(organisationUsageRepository.getOrCreate).mockResolvedValue((mockUsage) as any);
+      vi.mocked(entitlementResolverService.getLimit).mockResolvedValue((50) as any);
+      vi.mocked(organisationRepository.getById).mockResolvedValue(({
         id: orgId,
         name: 'Dance Lab',
         tenantStatus: 'active'
-      } as Organisation);
+      } as Organisation) as any);
 
       const createdLearner: Learner = {
         id: 'learner-created',
@@ -445,7 +445,7 @@ describe('Fast Phase 4: Customer Lifecycle & Usage Metering Service', () => {
         updatedAt: new Date().toISOString()
       } as any;
 
-      vi.mocked(learnerRepository.create).mockResolvedValue(createdLearner);
+      vi.mocked(learnerRepository.create).mockResolvedValue((createdLearner) as any);
 
       const result = await learnerService.createLearner(orgId, actorId, {
         firstName: 'Anna',

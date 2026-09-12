@@ -37,7 +37,7 @@ describe('Phase 5B: Workflow Automation & Notifications Tests', () => {
 
   beforeEach(() => {
     vi.restoreAllMocks();
-    vi.spyOn(auditService, 'log').mockResolvedValue(undefined);
+    vi.spyOn(auditService, 'log').mockResolvedValue((undefined) as any);
   });
 
   describe('1. Cooldown, Deduplication and Safety Boundaries', () => {
@@ -115,8 +115,8 @@ describe('Phase 5B: Workflow Automation & Notifications Tests', () => {
         { id: 'grp-violin-1', teacherId: 'staff-teacher-1', groupStatus: 'active' }
       ] as ProgrammeGroup[];
 
-      vi.spyOn(staffRepository, 'getByOrganisation').mockResolvedValue(mockStaff);
-      vi.spyOn(programmeGroupRepository, 'getByOrganisation').mockResolvedValue(mockGroups);
+      vi.spyOn(staffRepository, 'getByOrganisation').mockResolvedValue((mockStaff) as any);
+      vi.spyOn(programmeGroupRepository, 'getByOrganisation').mockResolvedValue((mockGroups) as any);
 
       const ownerId = await automationOwnershipService.resolveOwnerId(orgId, {
         groupId: 'grp-violin-1',
@@ -133,7 +133,7 @@ describe('Phase 5B: Workflow Automation & Notifications Tests', () => {
         { id: 'staff-admin-1', role: 'admin', staffStatus: 'active' }
       ] as Staff[];
 
-      vi.spyOn(staffRepository, 'getByOrganisation').mockResolvedValue(mockStaff);
+      vi.spyOn(staffRepository, 'getByOrganisation').mockResolvedValue((mockStaff) as any);
 
       const ownerId = await automationOwnershipService.resolveOwnerId(orgId, {
         category: 'finance'
@@ -149,7 +149,7 @@ describe('Phase 5B: Workflow Automation & Notifications Tests', () => {
         { id: 'staff-admin-1', role: 'admin', staffStatus: 'active' }
       ] as Staff[];
 
-      vi.spyOn(staffRepository, 'getByOrganisation').mockResolvedValue(mockStaff);
+      vi.spyOn(staffRepository, 'getByOrganisation').mockResolvedValue((mockStaff) as any);
 
       const escalated = await automationOwnershipService.escalateOwner(orgId, 'staff-teacher-1');
       expect(escalated).toBe('staff-director-1');
@@ -178,10 +178,10 @@ describe('Phase 5B: Workflow Automation & Notifications Tests', () => {
         { id: 'g1', name: 'Junior Strings', programmeId: 'prog-1' }
       ] as ProgrammeGroup[];
 
-      vi.spyOn(sessionRepository, 'getByOrganisation').mockResolvedValue(sessions);
-      vi.spyOn(attendanceRepository, 'getByOrganisation').mockResolvedValue(attendance);
-      vi.spyOn(learnerRepository, 'getByOrganisation').mockResolvedValue(learners);
-      vi.spyOn(programmeGroupRepository, 'getByOrganisation').mockResolvedValue(groups);
+      vi.spyOn(sessionRepository, 'getByOrganisation').mockResolvedValue((sessions) as any);
+      vi.spyOn(attendanceRepository, 'getByOrganisation').mockResolvedValue((attendance) as any);
+      vi.spyOn(learnerRepository, 'getByOrganisation').mockResolvedValue((learners) as any);
+      vi.spyOn(programmeGroupRepository, 'getByOrganisation').mockResolvedValue((groups) as any);
 
       const rule: AutomationRule = {
         id: 'rule-consecutive-3',
@@ -235,11 +235,11 @@ describe('Phase 5B: Workflow Automation & Notifications Tests', () => {
         }
       ] as Invoice[];
 
-      vi.spyOn(invoiceRepository, 'getByOrganisation').mockResolvedValue(invoices);
-      vi.spyOn(learnerRepository, 'getByOrganisation').mockResolvedValue([
+      vi.spyOn(invoiceRepository, 'getByOrganisation').mockResolvedValue((invoices) as any);
+      vi.spyOn(learnerRepository, 'getByOrganisation').mockResolvedValue(([
         { id: 'lrn-1', firstName: 'Kabelo', lastName: 'Nkosi' } as Learner
-      ]);
-      vi.spyOn(paymentRepository, 'getByOrganisation').mockResolvedValue([]);
+      ]) as any);
+      vi.spyOn(paymentRepository, 'getByOrganisation').mockResolvedValue(([]) as any);
 
       const rule: AutomationRule = {
         id: 'rule-overdue-inv',
@@ -298,8 +298,8 @@ describe('Phase 5B: Workflow Automation & Notifications Tests', () => {
         status: 'active'
       };
 
-      vi.spyOn(automationRuleRepository, 'getById').mockResolvedValue(rule);
-      vi.spyOn(automationEvaluationService, 'evaluateRule').mockResolvedValue([
+      vi.spyOn(automationRuleRepository, 'getById').mockResolvedValue((rule) as any);
+      vi.spyOn(automationEvaluationService, 'evaluateRule').mockResolvedValue(([
         {
           entityType: 'learner',
           entityId: 'lrn-1',
@@ -307,7 +307,7 @@ describe('Phase 5B: Workflow Automation & Notifications Tests', () => {
           title: '3 Consecutive Absences: Sbozo',
           description: 'Learner missed 3 consecutive classes.'
         }
-      ]);
+      ]) as any);
 
       const createFollowUpSpy = vi.spyOn(followUpService, 'createFollowUp');
       const createNotificationSpy = vi.spyOn(notificationService, 'createNotification');
@@ -357,9 +357,9 @@ describe('Phase 5B: Workflow Automation & Notifications Tests', () => {
         status: 'active'
       };
 
-      vi.spyOn(automationRuleRepository, 'getById').mockResolvedValue(rule);
-      vi.spyOn(automationRuleRepository, 'update').mockResolvedValue(undefined);
-      vi.spyOn(automationEvaluationService, 'evaluateRule').mockResolvedValue([
+      vi.spyOn(automationRuleRepository, 'getById').mockResolvedValue((rule) as any);
+      vi.spyOn(automationRuleRepository, 'update').mockResolvedValue((undefined) as any);
+      vi.spyOn(automationEvaluationService, 'evaluateRule').mockResolvedValue(([
         {
           entityType: 'learner',
           entityId: 'lrn-1',
@@ -368,9 +368,9 @@ describe('Phase 5B: Workflow Automation & Notifications Tests', () => {
           title: '3 Absences',
           description: 'Missed 3 sessions.'
         }
-      ]);
-      vi.spyOn(automationActionService, 'isDuplicateExecution').mockResolvedValue(false);
-      vi.spyOn(automationOwnershipService, 'resolveOwnerId').mockResolvedValue('staff-teacher-1');
+      ]) as any);
+      vi.spyOn(automationActionService, 'isDuplicateExecution').mockResolvedValue((false) as any);
+      vi.spyOn(automationOwnershipService, 'resolveOwnerId').mockResolvedValue(('staff-teacher-1') as any);
 
       const mockFollowUp = {
         id: 'fu-auto-1',
@@ -380,7 +380,7 @@ describe('Phase 5B: Workflow Automation & Notifications Tests', () => {
         followUpStatus: 'open'
       } as FollowUp;
 
-      vi.spyOn(followUpService, 'createFollowUp').mockResolvedValue(mockFollowUp);
+      vi.spyOn(followUpService, 'createFollowUp').mockResolvedValue((mockFollowUp) as any);
       vi.spyOn(automationExecutionRepository, 'create').mockImplementation(async (_org, _actor, data) => ({
         id: 'exec-live-1',
         ...data
@@ -413,7 +413,7 @@ describe('Phase 5B: Workflow Automation & Notifications Tests', () => {
         status: 'active'
       };
 
-      vi.spyOn(notificationRepository, 'create').mockResolvedValue(mockNotif);
+      vi.spyOn(notificationRepository, 'create').mockResolvedValue((mockNotif) as any);
 
       const created = await notificationService.createNotification(orgId, actorId, {
         recipientUserId: 'staff-director-1',
@@ -443,7 +443,7 @@ describe('Phase 5B: Workflow Automation & Notifications Tests', () => {
         { id: 'n3', notificationStatus: 'unread' }
       ] as AppNotification[];
 
-      vi.spyOn(notificationRepository, 'getUnreadForUser').mockResolvedValue(unreadList);
+      vi.spyOn(notificationRepository, 'getUnreadForUser').mockResolvedValue((unreadList) as any);
 
       const summary = await notificationService.getUnreadSummary(orgId, 'staff-1');
       expect(summary.count).toBe(3);
@@ -451,7 +451,7 @@ describe('Phase 5B: Workflow Automation & Notifications Tests', () => {
     });
 
     it('marks a notification as read and logs audit evidence', async () => {
-      const markSpy = vi.spyOn(notificationRepository, 'markAsRead').mockResolvedValue(undefined);
+      const markSpy = vi.spyOn(notificationRepository, 'markAsRead').mockResolvedValue((undefined) as any);
 
       await notificationService.markAsRead(orgId, 'notif-1', actorId);
 
@@ -466,7 +466,7 @@ describe('Phase 5B: Workflow Automation & Notifications Tests', () => {
     });
 
     it('manages user notification preferences with defaults and persistent updates', async () => {
-      vi.spyOn(notificationPreferenceRepository, 'getForUser').mockResolvedValue(null);
+      vi.spyOn(notificationPreferenceRepository, 'getForUser').mockResolvedValue((null) as any);
       const prefs = await notificationService.getUserPreferences(orgId, 'staff-pref-1');
       expect(prefs.attendance).toBe(true);
       expect(prefs.finance).toBe(true);

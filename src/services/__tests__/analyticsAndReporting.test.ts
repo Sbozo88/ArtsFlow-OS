@@ -47,7 +47,7 @@ describe('Phase 5A: Analytics, Reporting & Operational Intelligence Tests', () =
 
   beforeEach(() => {
     vi.restoreAllMocks();
-    vi.spyOn(auditService, 'log').mockResolvedValue(undefined);
+    vi.spyOn(auditService, 'log').mockResolvedValue((undefined) as any);
   });
 
   describe('1. Centralized Attendance Metric Calculations', () => {
@@ -210,34 +210,34 @@ describe('Phase 5A: Analytics, Reporting & Operational Intelligence Tests', () =
   describe('4. Operational Alert Engine & Follow-Up Lifecycle', () => {
     it('scans operational collections and generates deterministic alerts without duplicating existing active alerts', async () => {
       // Mock repositories with low group attendance (< 75%)
-      vi.spyOn(sessionRepository, 'getByOrganisation').mockResolvedValue([
+      vi.spyOn(sessionRepository, 'getByOrganisation').mockResolvedValue(([
         { id: 's-1', groupId: 'g-1', date: '2026-09-01', sessionStatus: 'completed' },
         { id: 's-2', groupId: 'g-1', date: '2026-09-08', sessionStatus: 'completed' },
         { id: 's-3', groupId: 'g-1', date: '2026-09-15', sessionStatus: 'completed' },
-      ] as unknown as Session[]);
+      ] as unknown as Session[]) as any);
 
-      vi.spyOn(attendanceRepository, 'getByOrganisation').mockResolvedValue([
+      vi.spyOn(attendanceRepository, 'getByOrganisation').mockResolvedValue(([
         { id: 'a-1', sessionId: 's-1', learnerId: 'l-1', attendanceStatus: 'present' },
         { id: 'a-2', sessionId: 's-2', learnerId: 'l-1', attendanceStatus: 'absent' },
         { id: 'a-3', sessionId: 's-3', learnerId: 'l-1', attendanceStatus: 'absent' },
-      ] as unknown as Attendance[]);
+      ] as unknown as Attendance[]) as any);
 
-      vi.spyOn(programmeGroupRepository, 'getByOrganisation').mockResolvedValue([
+      vi.spyOn(programmeGroupRepository, 'getByOrganisation').mockResolvedValue(([
         { id: 'g-1', name: 'Junior Strings', groupStatus: 'active' } as unknown as ProgrammeGroup
-      ]);
-      vi.spyOn(learnerRepository, 'getByOrganisation').mockResolvedValue([
+      ]) as any);
+      vi.spyOn(learnerRepository, 'getByOrganisation').mockResolvedValue(([
         { id: 'l-1', firstName: 'Sipho', lastName: 'Ndlovu' } as unknown as Learner
-      ]);
-      vi.spyOn(invoiceRepository, 'getByOrganisation').mockResolvedValue([]);
-      vi.spyOn(eventRepository, 'getByOrganisation').mockResolvedValue([]);
-      vi.spyOn(consentRequestRepository, 'getByOrganisation').mockResolvedValue([]);
-      vi.spyOn(eventTransportPlanRepository, 'getByOrganisation').mockResolvedValue([]);
-      vi.spyOn(transportPassengerRepository, 'getByOrganisation').mockResolvedValue([]);
-      vi.spyOn(instrumentAllocationRepository, 'getByOrganisation').mockResolvedValue([]);
-      vi.spyOn(costumeAllocationRepository, 'getByOrganisation').mockResolvedValue([]);
-      vi.spyOn(communicationRecipientRepository, 'getByOrganisation').mockResolvedValue([]);
-      vi.spyOn(followUpRepository, 'getByOrganisation').mockResolvedValue([]);
-      vi.spyOn(operationalAlertRepository, 'getByOrganisation').mockResolvedValue([]);
+      ]) as any);
+      vi.spyOn(invoiceRepository, 'getByOrganisation').mockResolvedValue(([]) as any);
+      vi.spyOn(eventRepository, 'getByOrganisation').mockResolvedValue(([]) as any);
+      vi.spyOn(consentRequestRepository, 'getByOrganisation').mockResolvedValue(([]) as any);
+      vi.spyOn(eventTransportPlanRepository, 'getByOrganisation').mockResolvedValue(([]) as any);
+      vi.spyOn(transportPassengerRepository, 'getByOrganisation').mockResolvedValue(([]) as any);
+      vi.spyOn(instrumentAllocationRepository, 'getByOrganisation').mockResolvedValue(([]) as any);
+      vi.spyOn(costumeAllocationRepository, 'getByOrganisation').mockResolvedValue(([]) as any);
+      vi.spyOn(communicationRecipientRepository, 'getByOrganisation').mockResolvedValue(([]) as any);
+      vi.spyOn(followUpRepository, 'getByOrganisation').mockResolvedValue(([]) as any);
+      vi.spyOn(operationalAlertRepository, 'getByOrganisation').mockResolvedValue(([]) as any);
 
       const createdAlerts: OperationalAlert[] = [];
       vi.spyOn(operationalAlertRepository, 'create').mockImplementation(async (_org, _actor, data) => {
@@ -264,13 +264,13 @@ describe('Phase 5A: Analytics, Reporting & Operational Intelligence Tests', () =
         relatedEntityId: 'grp-1'
       } as OperationalAlert;
 
-      vi.spyOn(operationalAlertRepository, 'getById').mockResolvedValue(mockAlert);
+      vi.spyOn(operationalAlertRepository, 'getById').mockResolvedValue((mockAlert) as any);
       vi.spyOn(operationalAlertRepository, 'update').mockResolvedValue();
-      vi.spyOn(followUpService, 'createFollowUp').mockResolvedValue({
+      vi.spyOn(followUpService, 'createFollowUp').mockResolvedValue(({
         id: 'fu-1',
         subject: 'Follow-up: Low attendance in Junior Strings (50%)',
         category: 'attendance'
-      } as unknown as FollowUp);
+      } as unknown as FollowUp) as any);
 
       const fu = await operationalAlertService.createFollowUpFromAlert(orgId, 'alt-99', actorId, {
         priority: 'high',
@@ -306,14 +306,14 @@ describe('Phase 5A: Analytics, Reporting & Operational Intelligence Tests', () =
     });
 
     it('allows finance role full access to financial intelligence', async () => {
-      vi.spyOn(invoiceRepository, 'getByOrganisation').mockResolvedValue([
+      vi.spyOn(invoiceRepository, 'getByOrganisation').mockResolvedValue(([
         { id: 'inv-1', total: 50000, amountPaid: 30000, balance: 20000, invoiceStatus: 'issued', dueDate: '2026-09-15' } as unknown as Invoice
-      ]);
-      vi.spyOn(paymentRepository, 'getByOrganisation').mockResolvedValue([
+      ]) as any);
+      vi.spyOn(paymentRepository, 'getByOrganisation').mockResolvedValue(([
         { id: 'p-1', amount: 30000, paymentStatus: 'completed' } as unknown as Payment
-      ]);
-      vi.spyOn(programmeRepository, 'getByOrganisation').mockResolvedValue([]);
-      vi.spyOn(enrolmentRepository, 'getByOrganisation').mockResolvedValue([]);
+      ]) as any);
+      vi.spyOn(programmeRepository, 'getByOrganisation').mockResolvedValue(([]) as any);
+      vi.spyOn(enrolmentRepository, 'getByOrganisation').mockResolvedValue(([]) as any);
 
       const result = await analyticsService.getFinanceAnalytics(orgId, undefined, undefined, 'finance');
       expect(result.isRestricted).toBe(false);

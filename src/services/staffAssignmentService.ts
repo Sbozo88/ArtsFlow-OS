@@ -155,6 +155,7 @@ export const staffAssignmentService = {
    * Retrieves all assignments for an organisation.
    */
   async getAllAssignments(organisationId: string): Promise<StaffAssignment[]> {
-    return staffAssignmentRepository.getByOrganisation(organisationId);
+    const result = await staffAssignmentRepository.getByOrganisation(organisationId);
+    return result;
   }
 };

@@ -30,7 +30,8 @@ export const followUpService = {
   },
 
   async getFollowUps(orgId: string): Promise<FollowUp[]> {
-    return followUpRepository.getByOrganisation(orgId);
+    const rs = await followUpRepository.getByOrganisation(orgId);
+    return rs;
   },
 
   async getFollowUpsByLearner(orgId: string, learnerId: string): Promise<FollowUp[]> {

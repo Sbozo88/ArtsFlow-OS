@@ -48,7 +48,7 @@ vi.mock('../../repositories/organisationMembershipRepository');
 vi.mock('../../repositories/automationRuleRepository');
 vi.mock('../auditService', () => ({
   auditService: {
-    log: vi.fn().mockResolvedValue(undefined)
+    log: vi.fn().mockResolvedValue((undefined) as any)
   }
 }));
 
@@ -60,7 +60,7 @@ describe('Phase 6B: Organisation Administration & Configuration', () => {
     vi.clearAllMocks();
     organisationSettingsService.invalidateCache();
 
-    vi.mocked(organisationRepository.getById).mockResolvedValue({
+    vi.mocked(organisationRepository.getById).mockResolvedValue(({
       id: orgId,
       organisationId: orgId,
       name: 'Cape Town Youth Arts Academy',
@@ -70,12 +70,12 @@ describe('Phase 6B: Organisation Administration & Configuration', () => {
       updatedAt: '2026-01-01',
       createdBy: 'admin',
       updatedBy: 'admin'
-    });
+    }) as any);
   });
 
   describe('OrganisationSettingsService & Section Validation', () => {
     it('initializes default settings when no existing settings exist', async () => {
-      vi.mocked(organisationSettingsRepository.getByOrgId).mockResolvedValue(null);
+      vi.mocked(organisationSettingsRepository.getByOrgId).mockResolvedValue((null) as any);
       vi.mocked(organisationSettingsRepository.setSettings).mockImplementation(async (_org, _actor, s) => s);
 
       const settings = await organisationSettingsService.getSettings(orgId);
@@ -133,7 +133,7 @@ describe('Phase 6B: Organisation Administration & Configuration', () => {
 
     it('updates a section, invalidates cache and logs an audit record', async () => {
       const defaults = DEFAULT_SETTINGS(orgId, 'Cape Town Academy');
-      vi.mocked(organisationSettingsRepository.getByOrgId).mockResolvedValue(defaults);
+      vi.mocked(organisationSettingsRepository.getByOrgId).mockResolvedValue((defaults) as any);
       vi.mocked(organisationSettingsRepository.updateSection).mockResolvedValue();
 
       await organisationSettingsService.updateSection(orgId, actorId, 'attendance', {
@@ -192,7 +192,7 @@ describe('Phase 6B: Organisation Administration & Configuration', () => {
         status: 'active'
       };
 
-      vi.mocked(organisationCalendarPeriodRepository.getByYear).mockResolvedValue([existingPeriod]);
+      vi.mocked(organisationCalendarPeriodRepository.getByYear).mockResolvedValue(([existingPeriod]) as any);
       vi.mocked(organisationCalendarPeriodRepository.create).mockImplementation(async (_org, _actor, data) => ({
         ...data,
         id: 'p-new',
@@ -242,7 +242,7 @@ describe('Phase 6B: Organisation Administration & Configuration', () => {
         status: 'active'
       };
 
-      vi.mocked(organisationCalendarPeriodRepository.getForDate).mockResolvedValue([period]);
+      vi.mocked(organisationCalendarPeriodRepository.getForDate).mockResolvedValue(([period]) as any);
 
       const active = await calendarPeriodService.getActivePeriodForDate(orgId, '2026-02-15');
       expect(active).toEqual(period);
@@ -282,7 +282,7 @@ describe('Phase 6B: Organisation Administration & Configuration', () => {
 
   describe('UserInvitationService & Role Assignment Safety', () => {
     it('creates an invitation with secure token and 7-day expiration', async () => {
-      vi.mocked(organisationInvitationRepository.getByEmail).mockResolvedValue([]);
+      vi.mocked(organisationInvitationRepository.getByEmail).mockResolvedValue(([]) as any);
       vi.mocked(organisationInvitationRepository.create).mockImplementation(async (_org, _actor, data) => ({
         ...data,
         id: 'inv-123',
@@ -331,8 +331,8 @@ describe('Phase 6B: Organisation Administration & Configuration', () => {
         status: 'active'
       };
 
-      vi.mocked(organisationMembershipRepository.getById).mockResolvedValue(lastAdminMembership);
-      vi.mocked(organisationMembershipRepository.getByOrganisation).mockResolvedValue([lastAdminMembership]);
+      vi.mocked(organisationMembershipRepository.getById).mockResolvedValue((lastAdminMembership) as any);
+      vi.mocked(organisationMembershipRepository.getByOrganisation).mockResolvedValue(([lastAdminMembership]) as any);
 
       await expect(
         userInvitationService.changeUserRole(orgId, actorId, 'mem-admin-1', 'teacher')
@@ -357,8 +357,8 @@ describe('Phase 6B: Organisation Administration & Configuration', () => {
         status: 'active'
       };
 
-      vi.mocked(organisationInvitationRepository.getByToken).mockResolvedValue(invitation);
-      vi.mocked(organisationMembershipRepository.getByUserAndOrg).mockResolvedValue(null);
+      vi.mocked(organisationInvitationRepository.getByToken).mockResolvedValue((invitation) as any);
+      vi.mocked(organisationMembershipRepository.getByUserAndOrg).mockResolvedValue((null) as any);
       vi.mocked(organisationMembershipRepository.create).mockImplementation(async (_org, _actor, data) => ({
         ...data,
         id: 'mem-created',
@@ -394,7 +394,7 @@ describe('Phase 6B: Organisation Administration & Configuration', () => {
       defaults.branding.logoUrl = 'https://artsflow.test/logo.png';
       defaults.profile.taxNumber = '4010293847';
 
-      vi.mocked(organisationSettingsRepository.getByOrgId).mockResolvedValue(defaults);
+      vi.mocked(organisationSettingsRepository.getByOrgId).mockResolvedValue((defaults) as any);
 
       const branding = await documentBrandingService.getBranding(orgId);
       expect(branding.header.displayName).toBe('Music Academy');
@@ -449,8 +449,8 @@ describe('Phase 6B: Organisation Administration & Configuration', () => {
       customSettings.attendance.lowAttendanceThresholdPercent = 80;
       customSettings.automation.dryRunNewRulesByDefault = false;
 
-      vi.mocked(organisationSettingsRepository.getByOrgId).mockResolvedValue(customSettings);
-      vi.mocked(automationRuleRepository.getByOrganisation).mockResolvedValue([]);
+      vi.mocked(organisationSettingsRepository.getByOrgId).mockResolvedValue((customSettings) as any);
+      vi.mocked(automationRuleRepository.getByOrganisation).mockResolvedValue(([]) as any);
       vi.mocked(automationRuleRepository.create).mockImplementation(async (_org, _actor, data) => ({
         ...data,
         id: 'rule-new',

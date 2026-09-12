@@ -149,12 +149,12 @@ describe('Firestore tenant and authority boundaries', () => {
     await assertSucceeds(ownProfile.update({ displayName: 'Updated Name' }));
   });
 
-  it('allows tenant admins to manage safe roles but not cross-tenant or super-admin authority', async () => {
+  it('requires the trusted backend for membership authority changes', async () => {
     await seed();
     const db = testEnv.authenticatedContext('admin-a').firestore();
 
-    await assertSucceeds(db.doc('organisationMemberships/mem_teacher-a_org-a').update({ role: 'viewer' }));
-    await assertSucceeds(db.doc('organisationMemberships/mem_teacher-a_org-a').update({ membershipStatus: 'disabled' }));
+    await assertFails(db.doc('organisationMemberships/mem_teacher-a_org-a').update({ role: 'viewer' }));
+    await assertFails(db.doc('organisationMemberships/mem_teacher-a_org-a').update({ membershipStatus: 'disabled' }));
     await assertFails(db.doc('organisationMemberships/mem_teacher-a_org-a').update({ role: 'super_admin' }));
     await assertFails(db.doc('organisationMemberships/mem_admin-b_org-b').update({ role: 'viewer' }));
     await assertFails(db.doc('organisationMemberships/mem_teacher-a_org-a').update({ organisationId: 'org-b' }));
@@ -487,6 +487,195 @@ describe('Firestore tenant and authority boundaries', () => {
     // Writes should succeed again
     await assertSucceeds(teacherDb.doc('attendance/restored-attendance').set(
       record('restored-attendance', 'org-a', 'teacher-a', { learnerId: 'learner-a' })
+    ));
+  });
+
+  it('enforces importJobs collection security rules', async () => {
+    await seed();
+    const adminDb = testEnv.authenticatedContext('admin-a').firestore();
+    const teacherDb = testEnv.authenticatedContext('teacher-a').firestore();
+    const adminBDb = testEnv.authenticatedContext('admin-b').firestore();
+
+    const validJob = record('job-1', 'org-a', 'admin-a', {
+      entityType: 'learner',
+      jobStatus: 'draft',
+      totalRows: 10
+    });
+
+    // Trusted backend creates the final job; browser clients cannot forge it.
+    await assertFails(adminDb.doc('importJobs/job-1').set(validJob));
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      await context.firestore().doc('importJobs/job-1').set(validJob);
+    });
+
+    // 2. Admin can read their org's import jobs
+    await assertSucceeds(adminDb.doc('importJobs/job-1').get());
+
+    // Admin can inspect, but cannot advance execution state from the browser.
+    await assertFails(adminDb.doc('importJobs/job-1').update({ jobStatus: 'processing' }));
+
+    // 4. Non-admin (teacher) cannot create import jobs
+    await assertFails(teacherDb.doc('importJobs/job-2').set(record('job-2', 'org-a', 'teacher-a', { entityType: 'learner' })));
+
+    // 5. Non-admin cannot read import jobs
+    await assertFails(teacherDb.doc('importJobs/job-1').get());
+
+    // 6. Cross-tenant access is blocked
+    await assertFails(adminBDb.doc('importJobs/job-1').get());
+  });
+
+  it('prevents browser clients from forging trusted backend records', async () => {
+    await seed();
+    const adminDb = testEnv.authenticatedContext('admin-a').firestore();
+    const platformDb = testEnv.authenticatedContext('super-admin', { platform_role: 'super_admin' }).firestore();
+    const forged = record('forged', 'org-a', 'admin-a', { action: 'BULK_IMPORT_EXECUTED' });
+
+    await assertFails(adminDb.doc('trustedAuditEvents/forged').set(forged));
+    await assertFails(adminDb.doc('trustedActions/forged').set(forged));
+    await assertFails(adminDb.doc('trustedIdempotency/forged').set(forged));
+    await assertFails(platformDb.doc('trustedAuditEvents/forged-platform').set(forged));
+  });
+
+  // ── Stage 1: Multi-Organisation Authorization Hardening Tests ──
+
+  it('multi-org user accesses both tenants within their own boundaries', async () => {
+    await seed();
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      const db = context.firestore();
+      // Create a multi-org user with admin in org-a and teacher in org-b
+      await db.doc('users/multi-admin-teacher').set(user('org-a', 'organisation_admin'));
+      await db.doc('organisationMemberships/mem_multi-admin-teacher_org-a').set(
+        record('mem_multi-admin-teacher_org-a', 'org-a', 'admin-a', {
+          userId: 'multi-admin-teacher',
+          email: 'multi@example.test',
+          role: 'organisation_admin',
+          membershipStatus: 'active',
+          joinedAt: NOW,
+        })
+      );
+      await db.doc('organisationMemberships/mem_multi-admin-teacher_org-b').set(
+        record('mem_multi-admin-teacher_org-b', 'org-b', 'admin-b', {
+          userId: 'multi-admin-teacher',
+          email: 'multi@example.test',
+          role: 'teacher',
+          membershipStatus: 'active',
+          joinedAt: NOW,
+        })
+      );
+    });
+
+    const multiDb = testEnv.authenticatedContext('multi-admin-teacher').firestore();
+
+    // Can read org-a learner (as admin)
+    await assertSucceeds(multiDb.doc('learners/learner-a').get());
+
+    // Can read org-b learner (as teacher — people collection allows internal roles)
+    await assertSucceeds(multiDb.doc('learners/learner-b').get());
+
+    // Even an org admin cannot execute/create final import jobs in the browser.
+    await assertFails(multiDb.doc('importJobs/multi-job-a').set(
+      record('multi-job-a', 'org-a', 'multi-admin-teacher', { entityType: 'learner', jobStatus: 'draft', totalRows: 5 })
+    ));
+
+    // CANNOT create import job for org-b (teacher role — not admin)
+    await assertFails(multiDb.doc('importJobs/multi-job-b').set(
+      record('multi-job-b', 'org-b', 'multi-admin-teacher', { entityType: 'learner', jobStatus: 'draft', totalRows: 5 })
+    ));
+  });
+
+  it('blocks forged organisation preference for non-member org', async () => {
+    await seed();
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      const db = context.firestore();
+      await db.doc('users/forger').set(user('org-a', 'viewer'));
+      await db.doc('organisationMemberships/mem_forger_org-a').set(
+        record('mem_forger_org-a', 'org-a', 'admin-a', {
+          userId: 'forger',
+          email: 'forger@example.test',
+          role: 'viewer',
+          membershipStatus: 'active',
+          joinedAt: NOW,
+        })
+      );
+      // User does NOT have membership in org-b
+    });
+
+    const forgerDb = testEnv.authenticatedContext('forger').firestore();
+
+    // Attempting to set preference to org-b (where no membership exists) MUST fail
+    await assertFails(forgerDb.doc('userPreferences/forger').set({
+      id: 'forger', userId: 'forger', lastActiveOrganisationId: 'org-b', updatedAt: NOW,
+    }));
+
+    // Setting preference to org-a (where membership exists) should succeed
+    await assertSucceeds(forgerDb.doc('userPreferences/forger').set({
+      id: 'forger', userId: 'forger', lastActiveOrganisationId: 'org-a', updatedAt: NOW,
+    }));
+
+    // Cannot read or write org-b data even if they forged a preference
+    await assertFails(forgerDb.doc('learners/learner-b').get());
+  });
+
+  it('blocks import job creation on a suspended organisation', async () => {
+    await seed();
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      const db = context.firestore();
+      // Suspend org-a
+      await db.doc('organisations/org-a').set(
+        record('org-a', 'org-a', 'admin-a', { tenantStatus: 'suspended', name: 'Org A', organisationType: 'School' }), { merge: true }
+      );
+    });
+
+    const adminDb = testEnv.authenticatedContext('admin-a').firestore();
+
+    // Import job creation should fail on a suspended org
+    await assertFails(adminDb.doc('importJobs/suspended-job').set(
+      record('suspended-job', 'org-a', 'admin-a', { entityType: 'learner', jobStatus: 'draft', totalRows: 5 })
+    ));
+
+    // Restore org-a
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      await context.firestore().doc('organisations/org-a').set(
+        { tenantStatus: 'active' }, { merge: true }
+      );
+    });
+
+    // Operational state does not restore direct browser execution authority.
+    await assertFails(adminDb.doc('importJobs/restored-job').set(
+      record('restored-job', 'org-a', 'admin-a', { entityType: 'learner', jobStatus: 'draft', totalRows: 5 })
+    ));
+  });
+
+  it('blocks data access for disabled membership even with valid user doc', async () => {
+    await seed();
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      const db = context.firestore();
+      // User has valid user doc with org-a role but membership is disabled
+      await db.doc('users/disabled-member').set(user('org-a', 'organisation_admin'));
+      await db.doc('organisationMemberships/mem_disabled-member_org-a').set(
+        record('mem_disabled-member_org-a', 'org-a', 'admin-a', {
+          userId: 'disabled-member',
+          email: 'disabled@example.test',
+          role: 'organisation_admin',
+          membershipStatus: 'disabled',
+          joinedAt: NOW,
+        })
+      );
+    });
+
+    const disabledDb = testEnv.authenticatedContext('disabled-member').firestore();
+
+    // Read should fail — user doc says admin but membership is disabled
+    await assertFails(disabledDb.doc('learners/learner-a').get());
+
+    // Import job creation should fail
+    await assertFails(disabledDb.doc('importJobs/disabled-job').set(
+      record('disabled-job', 'org-a', 'disabled-member', { entityType: 'learner', jobStatus: 'draft', totalRows: 5 })
+    ));
+
+    // Cannot write to operational collections
+    await assertFails(disabledDb.doc('attendance/disabled-attendance').set(
+      record('disabled-attendance', 'org-a', 'disabled-member', { learnerId: 'learner-a' })
     ));
   });
 });

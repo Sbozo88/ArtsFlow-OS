@@ -32,7 +32,7 @@ vi.mock('firebase/firestore', () => ({
   collection: vi.fn(),
   doc: vi.fn(),
   getDoc: vi.fn(),
-  getDocs: vi.fn().mockResolvedValue({
+  getDocs: vi.fn().mockResolvedValue(({
     empty: false,
     size: 1,
     docs: [
@@ -47,9 +47,9 @@ vi.mock('firebase/firestore', () => ({
         data: () => ({ id: 'user_existing_1', email: 'existing.admin@school.example.com' })
       });
     })
-  }),
-  setDoc: vi.fn().mockResolvedValue(undefined),
-  updateDoc: vi.fn().mockResolvedValue(undefined),
+  }) as any),
+  setDoc: vi.fn().mockResolvedValue((undefined) as any),
+  updateDoc: vi.fn().mockResolvedValue((undefined) as any),
   query: vi.fn(),
   where: vi.fn(),
   orderBy: vi.fn()
@@ -123,27 +123,27 @@ describe('SaaS 3A: Customer Provisioning & School Onboarding Test Suite', () => 
 
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(organisationRepository.getById).mockResolvedValue(mockOrg);
-    vi.mocked(organisationRepository.update).mockResolvedValue(undefined);
-    vi.mocked(organisationOnboardingRepository.getByOrganisationId).mockResolvedValue(mockOnboarding);
-    vi.mocked(organisationOnboardingRepository.save).mockResolvedValue(undefined);
-    vi.mocked(organisationOnboardingRepository.update).mockResolvedValue(undefined);
-    vi.mocked(provisioningJobRepository.getByRequestId).mockResolvedValue(null);
-    vi.mocked(provisioningJobRepository.save).mockResolvedValue(undefined);
-    vi.mocked(provisioningJobRepository.update).mockResolvedValue(undefined);
-    vi.mocked(organisationSettingsRepository.save).mockResolvedValue(undefined);
-    vi.mocked(organisationCalendarPeriodRepository.save).mockResolvedValue(undefined);
-    vi.mocked(organisationInvitationRepository.save).mockResolvedValue(undefined);
-    vi.mocked(organisationMembershipRepository.save).mockResolvedValue(undefined);
-    vi.mocked(saasSubscriptionService.createTrial).mockResolvedValue(mockSub);
-    vi.mocked(saasSubscriptionService.createManualSubscription).mockResolvedValue(mockSub);
-    vi.mocked(saasSubscriptionService.activateSubscription).mockResolvedValue(mockSub);
-    vi.mocked(saasSubscriptionService.createComplimentarySubscription).mockResolvedValue(mockSub);
-    vi.mocked(subscriptionResolverService.getCurrentSubscription).mockResolvedValue(mockSub);
+    vi.mocked(organisationRepository.getById).mockResolvedValue((mockOrg) as any);
+    vi.mocked(organisationRepository.update).mockResolvedValue((undefined) as any);
+    vi.mocked(organisationOnboardingRepository.getByOrganisationId).mockResolvedValue((mockOnboarding) as any);
+    vi.mocked(organisationOnboardingRepository.save).mockResolvedValue((undefined) as any);
+    vi.mocked(organisationOnboardingRepository.update).mockResolvedValue((undefined) as any);
+    vi.mocked(provisioningJobRepository.getByRequestId).mockResolvedValue((null) as any);
+    vi.mocked(provisioningJobRepository.save).mockResolvedValue((undefined) as any);
+    vi.mocked(provisioningJobRepository.update).mockResolvedValue((undefined) as any);
+    vi.mocked(organisationSettingsRepository.save).mockResolvedValue((undefined) as any);
+    vi.mocked(organisationCalendarPeriodRepository.save).mockResolvedValue((undefined) as any);
+    vi.mocked(organisationInvitationRepository.save).mockResolvedValue((undefined) as any);
+    vi.mocked(organisationMembershipRepository.save).mockResolvedValue((undefined) as any);
+    vi.mocked(saasSubscriptionService.createTrial).mockResolvedValue((mockSub) as any);
+    vi.mocked(saasSubscriptionService.createManualSubscription).mockResolvedValue((mockSub) as any);
+    vi.mocked(saasSubscriptionService.activateSubscription).mockResolvedValue((mockSub) as any);
+    vi.mocked(saasSubscriptionService.createComplimentarySubscription).mockResolvedValue((mockSub) as any);
+    vi.mocked(subscriptionResolverService.getCurrentSubscription).mockResolvedValue((mockSub) as any);
     vi.mocked(subscriptionResolverService.isSubscriptionOperational).mockReturnValue(true);
-    vi.mocked(entitlementResolverService.hasFeature).mockResolvedValue(true);
-    vi.mocked(entitlementResolverService.isFeatureEnabled).mockResolvedValue(true);
-    vi.mocked(auditService.log).mockResolvedValue(undefined);
+    vi.mocked(entitlementResolverService.hasFeature).mockResolvedValue((true) as any);
+    vi.mocked(entitlementResolverService.isFeatureEnabled).mockResolvedValue((true) as any);
+    vi.mocked(auditService.log).mockResolvedValue((undefined) as any);
   });
 
   describe('1. Customer Provisioning Workflow', () => {
@@ -218,7 +218,7 @@ describe('SaaS 3A: Customer Provisioning & School Onboarding Test Suite', () => 
         updatedBy: actorId
       };
 
-      vi.mocked(provisioningJobRepository.getByRequestId).mockResolvedValue(completedJob);
+      vi.mocked(provisioningJobRepository.getByRequestId).mockResolvedValue((completedJob) as any);
 
       const input: ProvisionOrganisationInput = {
         organisationName: 'Soweto Harmony Academy',

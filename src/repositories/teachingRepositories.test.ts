@@ -15,7 +15,22 @@ describe('teaching repository read boundaries', () => {
   beforeEach(() => vi.resetAllMocks());
 
   it('normalises organisation lists, details and group session queries', async () => {
-    const data = { organisationId: 'demo', sessionDate: '2026-09-02', staffId: 'teacher' };
+    const data = {
+      id: 'session',
+      organisationId: 'demo',
+      sessionDate: '2026-09-02',
+      staffId: 'teacher',
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+      createdBy: 'user1',
+      updatedBy: 'user1',
+      status: 'active',
+      groupId: 'group',
+      sessionType: 'lesson',
+      sessionStatus: 'scheduled',
+      startTime: '09:00',
+      endTime: '10:00'
+    };
     mocks.getDocs.mockResolvedValue({ docs: [{ data: () => data }] });
     mocks.getDoc.mockResolvedValue({ exists: () => true, data: () => data });
     for (const records of [await sessionRepository.getByOrganisation('demo'), await sessionRepository.getByGroupId('demo', 'group')]) {
@@ -26,13 +41,23 @@ describe('teaching repository read boundaries', () => {
   });
 
   it('normalises groups while preserving soft deletion', async () => {
+    const baseFields = {
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+      createdBy: 'user1',
+      updatedBy: 'user1',
+      programmeId: 'prog1',
+      name: 'Group 1',
+      groupStatus: 'active'
+    };
     mocks.getDocs.mockResolvedValue({ docs: [
-      { data: () => ({ id: 'active', organisationId: 'demo' }) },
-      { data: () => ({ id: 'deleted', organisationId: 'demo', status: 'deleted' }) },
+      { data: () => ({ ...baseFields, id: 'active', organisationId: 'demo', status: 'active' }) },
+      { data: () => ({ ...baseFields, id: 'deleted', organisationId: 'demo', status: 'deleted' }) },
     ] });
-    expect(await programmeGroupRepository.getByOrganisation('demo')).toEqual([
-      { id: 'active', organisationId: 'demo', groupType: 'unspecified' },
-    ]);
+    const result = await programmeGroupRepository.getByOrganisation('demo');
+    expect(result.length).toBe(1);
+    expect(result[0]).toMatchObject({ ...baseFields, id: 'active', organisationId: 'demo', status: 'active', groupType: 'unspecified', schemaVersion: 1 });
+    expect(result.completeness).toBeDefined();
   });
 
   it('never drops caller filters on a missing-index error', async () => {

@@ -1,46 +1,45 @@
 import { BaseRepository } from './BaseRepository';
-import type { Session } from '../types';
+import type { Session, ResultSet } from '../types';
 import { query, where, getDocs } from 'firebase/firestore';
 import { normaliseSession } from './normaliseTeachingRecords';
 
+import { SessionSchema } from '../schemas/entities';
+
 class SessionRepository extends BaseRepository<Session> {
   constructor() {
-    super('sessions');
+    super('sessions', SessionSchema);
   }
 
-  protected override decodeRecord(data: Record<string, unknown>): Session {
-    return normaliseSession(data);
+  protected override normalizeLegacyRecord(data: Record<string, unknown>): Record<string, unknown> {
+    const base = super.normalizeLegacyRecord(data);
+    return normaliseSession(base) as unknown as Record<string, unknown>;
   }
 
-  async getByGroupId(orgId: string, groupId: string): Promise<Session[]> {
+  async getByGroupId(orgId: string, groupId: string): Promise<ResultSet<Session>> {
     const q = query(
       this.getCollection(),
       where('organisationId', '==', orgId),
       where('groupId', '==', groupId)
     );
     const snapshot = await getDocs(q);
-    return snapshot.docs
-      .map(doc => this.decodeRecord(doc.data()))
-      .filter(doc => doc.status !== 'deleted');
+    return this.decodeResultSet(snapshot.docs);
   }
 
-  async getByGroup(orgId: string, groupId: string): Promise<Session[]> {
+  async getByGroup(orgId: string, groupId: string): Promise<ResultSet<Session>> {
     return this.getByGroupId(orgId, groupId);
   }
 
-  async getByDate(orgId: string, date: string): Promise<Session[]> {
+  async getByDate(orgId: string, date: string): Promise<ResultSet<Session>> {
     const q = query(
       this.getCollection(),
       where('organisationId', '==', orgId),
       where('date', '==', date)
     );
     const snapshot = await getDocs(q);
-    return snapshot.docs
-      .map(doc => this.decodeRecord(doc.data()))
-      .filter(doc => doc.status !== 'deleted');
+    return this.decodeResultSet(snapshot.docs);
   }
 
-  async getByDateRange(orgId: string, startDate: string, endDate: string): Promise<Session[]> {
+  async getByDateRange(orgId: string, startDate: string, endDate: string): Promise<ResultSet<Session>> {
     const q = query(
       this.getCollection(),
       where('organisationId', '==', orgId),
@@ -48,9 +47,7 @@ class SessionRepository extends BaseRepository<Session> {
       where('date', '<=', endDate)
     );
     const snapshot = await getDocs(q);
-    return snapshot.docs
-      .map(doc => this.decodeRecord(doc.data()))
-      .filter(doc => doc.status !== 'deleted');
+    return this.decodeResultSet(snapshot.docs);
   }
 }
 

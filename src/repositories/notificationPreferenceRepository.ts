@@ -1,5 +1,6 @@
 import { BaseRepository } from './BaseRepository';
 import type { NotificationPreference } from '../types';
+import { where } from 'firebase/firestore';
 
 class NotificationPreferenceRepository extends BaseRepository<NotificationPreference> {
   constructor() {
@@ -7,8 +8,8 @@ class NotificationPreferenceRepository extends BaseRepository<NotificationPrefer
   }
 
   async getForUser(organisationId: string, userId: string): Promise<NotificationPreference | null> {
-    const prefs = await this.getByOrganisation(organisationId);
-    return prefs.find(p => p.userId === userId) || null;
+    const prefs = await this.getAllByOrganisation(organisationId, [where('userId', '==', userId)]);
+    return prefs.length > 0 ? prefs[0] : null;
   }
 
   async getOrDefault(organisationId: string, userId: string): Promise<NotificationPreference> {

@@ -142,6 +142,15 @@ export const SettingsOverviewPage: React.FC = () => {
       statusText: settings.branding.logoUrl ? 'Logo Uploaded' : 'Theme Configured',
       link: '/settings/branding',
       icon: Palette
+    },
+    {
+      id: 'data',
+      title: 'Data Management & Imports',
+      description: 'Bulk import and export learners, staff, and guardians via CSV',
+      status: 'optional',
+      statusText: 'Imports Available',
+      link: '/settings/data',
+      icon: Layers
     }
   ];
 

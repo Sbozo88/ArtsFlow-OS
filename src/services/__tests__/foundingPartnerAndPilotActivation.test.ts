@@ -67,7 +67,7 @@ describe('SaaS v1.1 Founding Partner Pilot & Customer Activation Test Suite', ()
         updatedBy: 'system'
       }));
 
-      vi.spyOn(organisationRepository, 'getAll').mockResolvedValue(existingPartners);
+      vi.spyOn(organisationRepository, 'getAll').mockResolvedValue((existingPartners) as any);
 
       const stats = await foundingPartnerService.getFoundingPartnerStats();
       expect(stats.allocatedSlots).toBe(7);
@@ -79,7 +79,7 @@ describe('SaaS v1.1 Founding Partner Pilot & Customer Activation Test Suite', ()
     it('assigns Founding Partner slot with 12-month price lock and unique partner number', async () => {
       const orgState: Organisation = { ...MOCK_ORG_A };
       vi.spyOn(organisationRepository, 'getById').mockImplementation(async () => orgState);
-      vi.spyOn(organisationRepository, 'getAll').mockResolvedValue([MOCK_ORG_A]);
+      vi.spyOn(organisationRepository, 'getAll').mockResolvedValue(([MOCK_ORG_A]) as any);
       const updateSpy = vi.spyOn(organisationRepository, 'update').mockImplementation(async (...args: unknown[]) => {
         const updates = (typeof args[2] === 'object' ? args[2] : args[3]) as Partial<Organisation> | undefined;
         if (updates) Object.assign(orgState, updates);
@@ -123,8 +123,8 @@ describe('SaaS v1.1 Founding Partner Pilot & Customer Activation Test Suite', ()
         updatedBy: 'system'
       }));
 
-      vi.spyOn(organisationRepository, 'getById').mockResolvedValue(MOCK_ORG_B);
-      vi.spyOn(organisationRepository, 'getAll').mockResolvedValue(fullPartners);
+      vi.spyOn(organisationRepository, 'getById').mockResolvedValue((MOCK_ORG_B) as any);
+      vi.spyOn(organisationRepository, 'getAll').mockResolvedValue((fullPartners) as any);
 
       await expect(
         foundingPartnerService.assignFoundingPartner('super_admin', 'org_pilot_b')
@@ -155,14 +155,14 @@ describe('SaaS v1.1 Founding Partner Pilot & Customer Activation Test Suite', ()
         status: 'active'
       };
 
-      vi.spyOn(organisationRepository, 'getById').mockResolvedValue(partnerOrg);
-      vi.spyOn(subscriptionResolverService, 'getCurrentSubscription').mockResolvedValue(mockSub);
+      vi.spyOn(organisationRepository, 'getById').mockResolvedValue((partnerOrg) as any);
+      vi.spyOn(subscriptionResolverService, 'getCurrentSubscription').mockResolvedValue((mockSub) as any);
       const subUpdateSpy = vi.spyOn(subscriptionRepository, 'update').mockResolvedValue();
-      vi.spyOn(subscriptionRepository, 'getById').mockResolvedValue({
+      vi.spyOn(subscriptionRepository, 'getById').mockResolvedValue(({
         ...mockSub,
         subscriptionStatus: 'active',
         priceAmount: 79900 // R799 for Professional Founding
-      });
+      }) as any);
       const orgUpdateSpy = vi.spyOn(organisationRepository, 'update').mockResolvedValue();
 
       const converted = await foundingPartnerService.convertFoundingPartnerSubscription(
@@ -196,7 +196,7 @@ describe('SaaS v1.1 Founding Partner Pilot & Customer Activation Test Suite', ()
 
   describe('2. Transparent Activation Score Calculation', () => {
     it('calculates deterministic activation score across operational categories', async () => {
-      vi.spyOn(usageMeteringService, 'getUsageMeters').mockResolvedValue({
+      vi.spyOn(usageMeteringService, 'getUsageMeters').mockResolvedValue(({
         organisationId: 'org_pilot_a',
         billingPeriod: '2026-03',
         meters: {
@@ -210,9 +210,9 @@ describe('SaaS v1.1 Founding Partner Pilot & Customer Activation Test Suite', ()
         anyCritical: false,
         anyExceeded: false,
         lastSyncedAt: new Date().toISOString()
-      });
+      }) as any);
 
-      vi.spyOn(organisationReadinessService, 'evaluateReadiness').mockResolvedValue({
+      vi.spyOn(organisationReadinessService, 'evaluateReadiness').mockResolvedValue(({
         isReady: true,
         percentage: 100,
         conditions: [
@@ -221,7 +221,7 @@ describe('SaaS v1.1 Founding Partner Pilot & Customer Activation Test Suite', ()
           { key: 'programmes_created', label: 'Programmes', description: '', met: true, required: true },
           { key: 'classes_groups_created', label: 'Groups', description: '', met: true, required: true }
         ]
-      });
+      }) as any);
 
       const scoreResult = await customerActivationService.calculateActivationScore('org_pilot_a');
 
@@ -256,8 +256,8 @@ describe('SaaS v1.1 Founding Partner Pilot & Customer Activation Test Suite', ()
         restrictionReason: 'Trial expired without subscription'
       };
 
-      vi.spyOn(organisationRepository, 'getAll').mockResolvedValue([restrictedOrg]);
-      vi.spyOn(subscriptionResolverService, 'getCurrentSubscription').mockResolvedValue(null);
+      vi.spyOn(organisationRepository, 'getAll').mockResolvedValue(([restrictedOrg]) as any);
+      vi.spyOn(subscriptionResolverService, 'getCurrentSubscription').mockResolvedValue((null) as any);
 
       const items = await customerActivationService.getNeedsAttentionList();
       expect(items.some((i) => i.organisationId === 'org_restricted' && i.category === 'restricted')).toBe(true);
@@ -283,8 +283,8 @@ describe('SaaS v1.1 Founding Partner Pilot & Customer Activation Test Suite', ()
         status: 'active'
       };
 
-      vi.spyOn(organisationRepository, 'getAll').mockResolvedValue([MOCK_ORG_A]);
-      vi.spyOn(subscriptionResolverService, 'getCurrentSubscription').mockResolvedValue(expiringSub);
+      vi.spyOn(organisationRepository, 'getAll').mockResolvedValue(([MOCK_ORG_A]) as any);
+      vi.spyOn(subscriptionResolverService, 'getCurrentSubscription').mockResolvedValue((expiringSub) as any);
 
       const items = await customerActivationService.getNeedsAttentionList();
       expect(items.some((i) => i.organisationId === 'org_pilot_a' && i.category === 'trial_expiring')).toBe(true);
@@ -293,8 +293,8 @@ describe('SaaS v1.1 Founding Partner Pilot & Customer Activation Test Suite', ()
 
   describe('4. Conversion Readiness & Suggested Plan Recommendation', () => {
     it('recommends Professional if organisation actively uses Events or exceeds Starter limits', async () => {
-      vi.spyOn(organisationRepository, 'getById').mockResolvedValue(MOCK_ORG_A);
-      vi.spyOn(subscriptionResolverService, 'getCurrentSubscription').mockResolvedValue({
+      vi.spyOn(organisationRepository, 'getById').mockResolvedValue((MOCK_ORG_A) as any);
+      vi.spyOn(subscriptionResolverService, 'getCurrentSubscription').mockResolvedValue(({
         id: 'sub_trial_a',
         organisationId: 'org_pilot_a',
         planId: 'plan_professional',
@@ -312,10 +312,10 @@ describe('SaaS v1.1 Founding Partner Pilot & Customer Activation Test Suite', ()
         createdBy: 'system',
         updatedBy: 'system',
         status: 'active'
-      });
+      }) as any);
 
       // Learners: 120 (exceeds Starter limit of 100)
-      vi.spyOn(usageMeteringService, 'getUsageMeters').mockResolvedValue({
+      vi.spyOn(usageMeteringService, 'getUsageMeters').mockResolvedValue(({
         organisationId: 'org_pilot_a',
         billingPeriod: '2026-03',
         meters: {
@@ -329,13 +329,13 @@ describe('SaaS v1.1 Founding Partner Pilot & Customer Activation Test Suite', ()
         anyCritical: false,
         anyExceeded: false,
         lastSyncedAt: new Date().toISOString()
-      });
+      }) as any);
 
-      vi.spyOn(organisationReadinessService, 'evaluateReadiness').mockResolvedValue({
+      vi.spyOn(organisationReadinessService, 'evaluateReadiness').mockResolvedValue(({
         isReady: true,
         percentage: 100,
         conditions: []
-      });
+      }) as any);
 
       const readiness = await customerActivationService.getConversionReadiness('org_pilot_a');
       expect(readiness.suggestedPlanId).toBe('plan_professional');
@@ -368,7 +368,7 @@ describe('SaaS v1.1 Founding Partner Pilot & Customer Activation Test Suite', ()
 
   describe('6. Customer Feedback Submission & Founder Review', () => {
     it('submits structured feedback and saves to customerFeedback repository', async () => {
-      vi.spyOn(organisationRepository, 'getById').mockResolvedValue(MOCK_ORG_A);
+      vi.spyOn(organisationRepository, 'getById').mockResolvedValue((MOCK_ORG_A) as any);
       const saveSpy = vi.spyOn(customerFeedbackRepository, 'save').mockResolvedValue();
 
       const feedback = await feedbackService.submitFeedback('user_teacher_1', {
@@ -404,7 +404,7 @@ describe('SaaS v1.1 Founding Partner Pilot & Customer Activation Test Suite', ()
         updatedAt: '2026-03-01T00:00:00Z'
       };
 
-      vi.spyOn(customerFeedbackRepository, 'getById').mockResolvedValue(mockRecord);
+      vi.spyOn(customerFeedbackRepository, 'getById').mockResolvedValue((mockRecord) as any);
       const updateSpy = vi.spyOn(customerFeedbackRepository, 'updateStatus').mockResolvedValue();
 
       await feedbackService.updateFeedbackStatus('super_admin_1', 'fb_123', 'planned', 'Added to Q2 roadmap');
@@ -433,9 +433,9 @@ describe('SaaS v1.1 Founding Partner Pilot & Customer Activation Test Suite', ()
         status: 'active'
       };
 
-      vi.spyOn(subscriptionResolverService, 'getCurrentSubscription').mockResolvedValue(trialSub);
+      vi.spyOn(subscriptionResolverService, 'getCurrentSubscription').mockResolvedValue((trialSub) as any);
       const subUpdateSpy = vi.spyOn(subscriptionRepository, 'update').mockResolvedValue();
-      vi.spyOn(organisationRepository, 'getById').mockResolvedValue(MOCK_ORG_A);
+      vi.spyOn(organisationRepository, 'getById').mockResolvedValue((MOCK_ORG_A) as any);
 
       await platformSupportService.extendTrial(
         'org_pilot_a',

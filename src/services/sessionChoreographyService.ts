@@ -59,6 +59,7 @@ export const sessionChoreographyService = {
   },
 
   async getSessionChoreography(orgId: string): Promise<SessionChoreography[]> {
-    return sessionChoreographyRepository.getByOrganisation(orgId);
+    const result = await sessionChoreographyRepository.getByOrganisation(orgId);
+    return result;
   }
 };

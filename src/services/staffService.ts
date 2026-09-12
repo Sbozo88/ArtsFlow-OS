@@ -18,7 +18,8 @@ export const staffService = {
   },
 
   async getStaff(orgId: string): Promise<Staff[]> {
-    return staffRepository.getByOrganisation(orgId);
+    const result = await staffRepository.getByOrganisation(orgId);
+    return result;
   },
 
   async getStaffById(orgId: string, id: string): Promise<Staff | null> {

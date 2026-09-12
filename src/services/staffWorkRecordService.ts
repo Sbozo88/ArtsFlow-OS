@@ -9,7 +9,8 @@ import { auditService } from './auditService';
 import type { 
   StaffWorkRecord, 
   WorkType,
-  EventStaff
+  EventStaff,
+  ResultSet,
 } from '../types';
 
 export interface CreateManualWorkRecordInput {
@@ -317,14 +318,14 @@ export const staffWorkRecordService = {
   /**
    * Gets work records for a staff member.
    */
-  async getRecordsForStaff(organisationId: string, staffId: string): Promise<StaffWorkRecord[]> {
+  async getRecordsForStaff(organisationId: string, staffId: string): Promise<ResultSet<StaffWorkRecord>> {
     return staffWorkRecordRepository.getByStaffId(organisationId, staffId);
   },
 
   /**
    * Gets unverified work records across the organisation.
    */
-  async getUnverifiedRecords(organisationId: string): Promise<StaffWorkRecord[]> {
+  async getUnverifiedRecords(organisationId: string): Promise<ResultSet<StaffWorkRecord>> {
     return staffWorkRecordRepository.getUnverified(organisationId);
   }
 };

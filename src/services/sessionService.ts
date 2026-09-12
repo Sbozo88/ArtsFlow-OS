@@ -39,19 +39,23 @@ export const sessionService = {
   },
 
   async getSessions(orgId: string): Promise<Session[]> {
-    return sessionRepository.getByOrganisation(orgId);
+    const result = await sessionRepository.getByOrganisation(orgId);
+    return result;
   },
 
   async getSessionsByGroup(orgId: string, groupId: string): Promise<Session[]> {
-    return sessionRepository.getByGroupId(orgId, groupId);
+    const result = await sessionRepository.getByGroupId(orgId, groupId);
+    return result;
   },
 
   async getSessionsByDate(orgId: string, date: string): Promise<Session[]> {
-    return sessionRepository.getByDate(orgId, date);
+    const result = await sessionRepository.getByDate(orgId, date);
+    return result;
   },
 
   async getSessionsByDateRange(orgId: string, startDate: string, endDate: string): Promise<Session[]> {
-    return sessionRepository.getByDateRange(orgId, startDate, endDate);
+    const result = await sessionRepository.getByDateRange(orgId, startDate, endDate);
+    return result;
   },
 
   async getSession(orgId: string, id: string): Promise<Session | null> {

@@ -34,6 +34,7 @@ export const choreographyService = {
   },
 
   async getChoreography(orgId: string): Promise<Choreography[]> {
-    return choreographyRepository.getByOrganisation(orgId);
+    const rs = await choreographyRepository.getByOrganisation(orgId);
+    return rs;
   }
 };

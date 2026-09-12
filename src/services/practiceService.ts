@@ -29,6 +29,7 @@ export const practiceService = {
   },
 
   async getPracticeLogs(orgId: string): Promise<PracticeLog[]> {
-    return practiceLogRepository.getByOrganisation(orgId);
+    const result = await practiceLogRepository.getByOrganisation(orgId);
+    return result;
   }
 };

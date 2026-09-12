@@ -18,11 +18,13 @@ export const programmeGroupService = {
   },
 
   async getGroups(orgId: string): Promise<ProgrammeGroup[]> {
-    return programmeGroupRepository.getByOrganisation(orgId);
+    const result = await programmeGroupRepository.getByOrganisation(orgId);
+    return result;
   },
 
   async getGroupsByProgramme(orgId: string, programmeId: string): Promise<ProgrammeGroup[]> {
-    return programmeGroupRepository.getByProgrammeId(orgId, programmeId);
+    const result = await programmeGroupRepository.getByProgrammeId(orgId, programmeId);
+    return result;
   },
 
   async getGroup(orgId: string, id: string): Promise<ProgrammeGroup | null> {

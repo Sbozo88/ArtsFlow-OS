@@ -26,14 +26,14 @@ vi.mock('firebase/firestore', () => ({
   collection: vi.fn(),
   doc: vi.fn((_db, coll, id) => ({ coll, id })),
   getDoc: vi.fn(),
-  getDocs: vi.fn().mockResolvedValue({
+  getDocs: vi.fn().mockResolvedValue(({
     empty: true,
     size: 0,
     docs: [],
     forEach: vi.fn()
-  }),
-  setDoc: vi.fn().mockResolvedValue(undefined),
-  updateDoc: vi.fn().mockResolvedValue(undefined),
+  }) as any),
+  setDoc: vi.fn().mockResolvedValue((undefined) as any),
+  updateDoc: vi.fn().mockResolvedValue((undefined) as any),
   query: vi.fn(),
   where: vi.fn(),
   orderBy: vi.fn()
@@ -41,7 +41,7 @@ vi.mock('firebase/firestore', () => ({
 
 vi.mock('../auditService', () => ({
   auditService: {
-    log: vi.fn().mockResolvedValue(undefined)
+    log: vi.fn().mockResolvedValue((undefined) as any)
   }
 }));
 

@@ -21,7 +21,8 @@ import type {
   OperationalAlertType, 
   AlertSeverity, 
   FollowUp,
-  FollowUpCategory 
+  FollowUpCategory,
+  ResultSet,
 } from '../../types';
 
 export interface AlertDraft {
@@ -273,7 +274,7 @@ export const operationalAlertService = {
     return synchronizedAlerts;
   },
 
-  async getActiveAlerts(organisationId: string): Promise<OperationalAlert[]> {
+  async getActiveAlerts(organisationId: string): Promise<ResultSet<OperationalAlert>> {
     return operationalAlertRepository.getActiveAlerts(organisationId);
   },
 

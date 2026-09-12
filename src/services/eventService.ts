@@ -4,7 +4,8 @@ import { auditService } from './auditService';
 
 export const eventService = {
   async getEvents(organisationId: string): Promise<Event[]> {
-    return eventRepository.getByOrganisation(organisationId);
+    const rs = await eventRepository.getByOrganisation(organisationId);
+    return rs;
   },
 
   async getEvent(organisationId: string, id: string): Promise<Event | null> {

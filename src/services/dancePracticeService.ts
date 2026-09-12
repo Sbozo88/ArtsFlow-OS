@@ -20,6 +20,7 @@ export const dancePracticeService = {
   },
 
   async getPracticeLogs(orgId: string): Promise<DancePracticeLog[]> {
-    return dancePracticeLogRepository.getByOrganisation(orgId);
+    const rs = await dancePracticeLogRepository.getByOrganisation(orgId);
+    return rs;
   }
 };

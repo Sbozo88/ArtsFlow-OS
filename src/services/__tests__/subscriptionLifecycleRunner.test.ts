@@ -57,7 +57,7 @@ describe('Subscription Lifecycle Automation Runner', () => {
       trialEndsAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString() // 1 day ago
     };
 
-    vi.mocked(subscriptionRepository.getAll).mockResolvedValue([overdueTrialSub as Subscription]);
+    vi.mocked(subscriptionRepository.getAll).mockResolvedValue(([overdueTrialSub as Subscription]) as any);
     vi.mocked(saasSubscriptionService.expireTrial).mockResolvedValue({} as any);
 
     const result = await subscriptionLifecycleRunner.runDailyLifecycleCheck();
@@ -77,7 +77,7 @@ describe('Subscription Lifecycle Automation Runner', () => {
       trialEndsAt: new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString()
     };
 
-    vi.mocked(subscriptionRepository.getAll).mockResolvedValue([overdueTrialSub as Subscription]);
+    vi.mocked(subscriptionRepository.getAll).mockResolvedValue(([overdueTrialSub as Subscription]) as any);
 
     const result = await subscriptionLifecycleRunner.runDailyLifecycleCheck({ dryRun: true });
 
@@ -100,8 +100,8 @@ describe('Subscription Lifecycle Automation Runner', () => {
       tenantStatus: 'active'
     };
 
-    vi.mocked(subscriptionRepository.getAll).mockResolvedValue([pastDueSub as Subscription]);
-    vi.mocked(organisationRepository.getById).mockResolvedValue(activeOrg as Organisation);
+    vi.mocked(subscriptionRepository.getAll).mockResolvedValue(([pastDueSub as Subscription]) as any);
+    vi.mocked(organisationRepository.getById).mockResolvedValue((activeOrg as Organisation) as any);
 
     const result = await subscriptionLifecycleRunner.runDailyLifecycleCheck();
 
@@ -140,12 +140,12 @@ describe('Subscription Lifecycle Automation Runner', () => {
       tenantStatus: 'active'
     };
 
-    vi.mocked(subscriptionRepository.getAll).mockResolvedValue([concludedSub as Subscription]);
+    vi.mocked(subscriptionRepository.getAll).mockResolvedValue(([concludedSub as Subscription]) as any);
     vi.mocked(subscriptionRepository.getPrimarySubscription).mockResolvedValue({
       id: 'sub_cancel_pending',
       subscriptionStatus: 'cancelled'
     } as any);
-    vi.mocked(organisationRepository.getById).mockResolvedValue(activeOrg as Organisation);
+    vi.mocked(organisationRepository.getById).mockResolvedValue((activeOrg as Organisation) as any);
 
     const result = await subscriptionLifecycleRunner.runDailyLifecycleCheck();
 
@@ -179,10 +179,10 @@ describe('Subscription Lifecycle Automation Runner', () => {
       trialEndsAt: new Date(Date.now() - 10000).toISOString()
     };
 
-    vi.mocked(subscriptionRepository.getAll).mockResolvedValue([
+    vi.mocked(subscriptionRepository.getAll).mockResolvedValue(([
       failingSub as Subscription,
       healthySub as Subscription
-    ]);
+    ]) as any);
     vi.mocked(saasSubscriptionService.expireTrial)
       .mockRejectedValueOnce(new Error('Simulated Firestore write failure'))
       .mockResolvedValueOnce({} as any);

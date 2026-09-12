@@ -34,6 +34,7 @@ export const repertoireService = {
   },
 
   async getRepertoire(orgId: string): Promise<Repertoire[]> {
-    return repertoireRepository.getByOrganisation(orgId);
+    const result = await repertoireRepository.getByOrganisation(orgId);
+    return result;
   }
 };

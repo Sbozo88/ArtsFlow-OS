@@ -34,6 +34,7 @@ export const danceLevelService = {
   },
 
   async getDanceLevels(orgId: string): Promise<DanceLevel[]> {
-    return danceLevelRepository.getByOrganisation(orgId);
+    const rs = await danceLevelRepository.getByOrganisation(orgId);
+    return rs;
   }
 };

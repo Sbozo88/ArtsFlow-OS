@@ -33,7 +33,7 @@ import { auditService } from '../auditService';
 
 vi.mock('../auditService', () => ({
   auditService: {
-    log: vi.fn().mockResolvedValue(undefined)
+    log: vi.fn().mockResolvedValue((undefined) as any)
   }
 }));
 
@@ -125,12 +125,12 @@ describe('Phase 7A: Guardian Portal & External Access Tests', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.spyOn(organisationSettingsService, 'getSettings').mockResolvedValue({
+    vi.spyOn(organisationSettingsService, 'getSettings').mockResolvedValue(({
       profile: { name: 'Arts Academy', timezone: 'Africa/Johannesburg' },
       attendance: { lateCountsAsPresent: true, excusedCountsInDenominator: false },
       finance: { defaultCurrency: 'ZAR', receiptPrefix: 'REC-' },
       portal: defaultPortalSettings
-    } as never);
+    } as never) as any);
   });
 
   // =========================================================================
@@ -138,10 +138,10 @@ describe('Phase 7A: Guardian Portal & External Access Tests', () => {
   // =========================================================================
   describe('guardianAccessService', () => {
     it('successfully resolves guardian context for active guardian', async () => {
-      vi.spyOn(guardianPortalAccessRepository, 'getByUserId').mockResolvedValue(mockPortalAccess);
-      vi.spyOn(guardianRepository, 'getById').mockResolvedValue(mockGuardian);
-      vi.spyOn(learnerGuardianRepository, 'getLearnersForGuardian').mockResolvedValue([mockRelationship1]);
-      vi.spyOn(learnerRepository, 'getById').mockResolvedValue(mockLearner1);
+      vi.spyOn(guardianPortalAccessRepository, 'getByUserId').mockResolvedValue((mockPortalAccess) as any);
+      vi.spyOn(guardianRepository, 'getById').mockResolvedValue((mockGuardian) as any);
+      vi.spyOn(learnerGuardianRepository, 'getLearnersForGuardian').mockResolvedValue(([mockRelationship1]) as any);
+      vi.spyOn(learnerRepository, 'getById').mockResolvedValue((mockLearner1) as any);
 
       const ctx = await guardianAccessService.resolveGuardianContext(orgId, userId);
 
@@ -154,45 +154,45 @@ describe('Phase 7A: Guardian Portal & External Access Tests', () => {
     });
 
     it('rejects access if guardian portal record is not found', async () => {
-      vi.spyOn(guardianPortalAccessRepository, 'getByUserId').mockResolvedValue(null);
+      vi.spyOn(guardianPortalAccessRepository, 'getByUserId').mockResolvedValue((null) as any);
 
       await expect(guardianAccessService.resolveGuardianContext(orgId, 'unknown-user'))
         .rejects.toThrow(/ACCESS_NOT_FOUND/);
     });
 
     it('rejects access immediately if portal access is revoked', async () => {
-      vi.spyOn(guardianPortalAccessRepository, 'getByUserId').mockResolvedValue({
+      vi.spyOn(guardianPortalAccessRepository, 'getByUserId').mockResolvedValue(({
         ...mockPortalAccess,
         accessStatus: 'revoked'
-      });
+      }) as any);
 
       await expect(guardianAccessService.resolveGuardianContext(orgId, userId))
         .rejects.toThrow(/ACCESS_REVOKED/);
     });
 
     it('rejects access if guardian portal access is disabled', async () => {
-      vi.spyOn(guardianPortalAccessRepository, 'getByUserId').mockResolvedValue({
+      vi.spyOn(guardianPortalAccessRepository, 'getByUserId').mockResolvedValue(({
         ...mockPortalAccess,
         accessStatus: 'disabled'
-      });
+      }) as any);
 
       await expect(guardianAccessService.resolveGuardianContext(orgId, userId))
         .rejects.toThrow(/ACCESS_DISABLED/);
     });
 
     it('blocks access if organisation master portal toggle is disabled', async () => {
-      vi.spyOn(guardianPortalAccessRepository, 'getByUserId').mockResolvedValue(mockPortalAccess);
-      vi.spyOn(guardianRepository, 'getById').mockResolvedValue(mockGuardian);
-      vi.spyOn(organisationSettingsService, 'getSettings').mockResolvedValue({
+      vi.spyOn(guardianPortalAccessRepository, 'getByUserId').mockResolvedValue((mockPortalAccess) as any);
+      vi.spyOn(guardianRepository, 'getById').mockResolvedValue((mockGuardian) as any);
+      vi.spyOn(organisationSettingsService, 'getSettings').mockResolvedValue(({
         portal: { ...defaultPortalSettings, guardianPortalEnabled: false }
-      } as never);
+      } as never) as any);
 
       await expect(guardianAccessService.resolveGuardianContext(orgId, userId))
         .rejects.toThrow(/PORTAL_DISABLED/);
     });
 
     it('allows access to linked learner and denies access to unrelated learner', async () => {
-      vi.spyOn(learnerGuardianRepository, 'getLearnersForGuardian').mockResolvedValue([mockRelationship1]);
+      vi.spyOn(learnerGuardianRepository, 'getLearnersForGuardian').mockResolvedValue(([mockRelationship1]) as any);
       vi.spyOn(learnerRepository, 'getById').mockImplementation(async (_org, lid) => {
         if (lid === learnerId1) return mockLearner1;
         return null;
@@ -209,8 +209,8 @@ describe('Phase 7A: Guardian Portal & External Access Tests', () => {
 
     it('enforces financialContact rule when financeRequiresFinancialContact is enabled', async () => {
       const nonFinancialRel = { ...mockRelationship1, financialContact: false };
-      vi.spyOn(learnerGuardianRepository, 'getLearnersForGuardian').mockResolvedValue([nonFinancialRel]);
-      vi.spyOn(learnerRepository, 'getById').mockResolvedValue(mockLearner1);
+      vi.spyOn(learnerGuardianRepository, 'getLearnersForGuardian').mockResolvedValue(([nonFinancialRel]) as any);
+      vi.spyOn(learnerRepository, 'getById').mockResolvedValue((mockLearner1) as any);
 
       await expect(guardianAccessService.assertFinancialAccess(orgId, guardianId, learnerId1))
         .rejects.toThrow(/FINANCIAL_CONTACT_REQUIRED/);
@@ -222,23 +222,23 @@ describe('Phase 7A: Guardian Portal & External Access Tests', () => {
   // =========================================================================
   describe('guardianInvitationService', () => {
     it('creates secure invitation and revokes previous pending invitations', async () => {
-      vi.spyOn(guardianRepository, 'getById').mockResolvedValue(mockGuardian);
-      vi.spyOn(guardianInvitationRepository, 'getByGuardianId').mockResolvedValue([
+      vi.spyOn(guardianRepository, 'getById').mockResolvedValue((mockGuardian) as any);
+      vi.spyOn(guardianInvitationRepository, 'getByGuardianId').mockResolvedValue(([
         { id: 'inv-old', invitationStatus: 'pending' } as never
-      ]);
+      ]) as any);
       const updateStatusSpy = vi.spyOn(guardianInvitationRepository, 'updateStatus').mockResolvedValue();
-      const createInviteSpy = vi.spyOn(guardianInvitationRepository, 'create').mockResolvedValue({
+      const createInviteSpy = vi.spyOn(guardianInvitationRepository, 'create').mockResolvedValue(({
         id: 'inv-new',
         organisationId: orgId,
         token: 'g_testtoken123',
         expiresAt: new Date(Date.now() + 86400000).toISOString(),
         invitationStatus: 'pending'
-      } as never);
-      vi.spyOn(guardianPortalAccessRepository, 'getByGuardianId').mockResolvedValue(null);
-      vi.spyOn(guardianPortalAccessRepository, 'create').mockResolvedValue({
+      } as never) as any);
+      vi.spyOn(guardianPortalAccessRepository, 'getByGuardianId').mockResolvedValue((null) as any);
+      vi.spyOn(guardianPortalAccessRepository, 'create').mockResolvedValue(({
         id: 'access-new',
         accessStatus: 'invited'
-      } as never);
+      } as never) as any);
 
       const res = await guardianInvitationService.inviteGuardian(orgId, guardianId, 'admin-1');
 
@@ -257,10 +257,10 @@ describe('Phase 7A: Guardian Portal & External Access Tests', () => {
     });
 
     it('rejects invitation creation if guardian has no email address', async () => {
-      vi.spyOn(guardianRepository, 'getById').mockResolvedValue({
+      vi.spyOn(guardianRepository, 'getById').mockResolvedValue(({
         ...mockGuardian,
         email: ''
-      });
+      }) as any);
 
       await expect(guardianInvitationService.inviteGuardian(orgId, guardianId, 'admin-1'))
         .rejects.toThrow(/valid email/);
@@ -268,16 +268,16 @@ describe('Phase 7A: Guardian Portal & External Access Tests', () => {
 
     it('validates a valid invitation token', async () => {
       const futureDate = new Date(Date.now() + 500000).toISOString();
-      vi.spyOn(guardianInvitationRepository, 'getByToken').mockResolvedValue({
+      vi.spyOn(guardianInvitationRepository, 'getByToken').mockResolvedValue(({
         id: 'inv-1',
         organisationId: orgId,
         guardianId,
         email: 'zodwa@example.com',
         expiresAt: futureDate,
         invitationStatus: 'pending'
-      } as never);
-      vi.spyOn(organisationRepository, 'getById').mockResolvedValue({ name: 'Arts Academy' } as never);
-      vi.spyOn(guardianRepository, 'getById').mockResolvedValue(mockGuardian);
+      } as never) as any);
+      vi.spyOn(organisationRepository, 'getById').mockResolvedValue(({ name: 'Arts Academy' } as never) as any);
+      vi.spyOn(guardianRepository, 'getById').mockResolvedValue((mockGuardian) as any);
 
       const val = await guardianInvitationService.validateInvitationToken('valid_token');
       expect(val.valid).toBe(true);
@@ -287,13 +287,13 @@ describe('Phase 7A: Guardian Portal & External Access Tests', () => {
 
     it('rejects expired invitation tokens', async () => {
       const pastDate = new Date(Date.now() - 500000).toISOString();
-      vi.spyOn(guardianInvitationRepository, 'getByToken').mockResolvedValue({
+      vi.spyOn(guardianInvitationRepository, 'getByToken').mockResolvedValue(({
         id: 'inv-1',
         organisationId: orgId,
         guardianId,
         expiresAt: pastDate,
         invitationStatus: 'pending'
-      } as never);
+      } as never) as any);
 
       const val = await guardianInvitationService.validateInvitationToken('expired_token');
       expect(val.valid).toBe(false);
@@ -302,23 +302,23 @@ describe('Phase 7A: Guardian Portal & External Access Tests', () => {
 
     it('accepts invitation, transitions portal access to active, and audits', async () => {
       const futureDate = new Date(Date.now() + 500000).toISOString();
-      vi.spyOn(guardianInvitationRepository, 'getByToken').mockResolvedValue({
+      vi.spyOn(guardianInvitationRepository, 'getByToken').mockResolvedValue(({
         id: 'inv-1',
         organisationId: orgId,
         guardianId,
         email: 'zodwa@example.com',
         expiresAt: futureDate,
         invitationStatus: 'pending'
-      } as never);
-      vi.spyOn(organisationRepository, 'getById').mockResolvedValue({ name: 'Arts Academy' } as never);
-      vi.spyOn(guardianRepository, 'getById').mockResolvedValue(mockGuardian);
+      } as never) as any);
+      vi.spyOn(organisationRepository, 'getById').mockResolvedValue(({ name: 'Arts Academy' } as never) as any);
+      vi.spyOn(guardianRepository, 'getById').mockResolvedValue((mockGuardian) as any);
       vi.spyOn(guardianInvitationRepository, 'updateStatus').mockResolvedValue();
-      vi.spyOn(guardianPortalAccessRepository, 'getByGuardianId').mockResolvedValue(mockPortalAccess);
+      vi.spyOn(guardianPortalAccessRepository, 'getByGuardianId').mockResolvedValue((mockPortalAccess) as any);
       vi.spyOn(guardianPortalAccessRepository, 'updateAccessStatus').mockResolvedValue();
-      vi.spyOn(guardianPortalAccessRepository, 'getById').mockResolvedValue({
+      vi.spyOn(guardianPortalAccessRepository, 'getById').mockResolvedValue(({
         ...mockPortalAccess,
         accessStatus: 'active'
-      });
+      }) as any);
 
       const access = await guardianInvitationService.acceptInvitation('valid_token', 'user-new-123');
 
@@ -342,7 +342,7 @@ describe('Phase 7A: Guardian Portal & External Access Tests', () => {
     });
 
     it('revokes portal access and audits', async () => {
-      vi.spyOn(guardianPortalAccessRepository, 'getByGuardianId').mockResolvedValue(mockPortalAccess);
+      vi.spyOn(guardianPortalAccessRepository, 'getByGuardianId').mockResolvedValue((mockPortalAccess) as any);
       vi.spyOn(guardianPortalAccessRepository, 'updateAccessStatus').mockResolvedValue();
 
       await guardianInvitationService.revokePortalAccess(orgId, guardianId, 'admin-1', 'Custody order');
@@ -371,26 +371,26 @@ describe('Phase 7A: Guardian Portal & External Access Tests', () => {
   // =========================================================================
   describe('guardianPortalService', () => {
     beforeEach(() => {
-      vi.spyOn(guardianPortalAccessRepository, 'getByUserId').mockResolvedValue(mockPortalAccess);
-      vi.spyOn(guardianRepository, 'getById').mockResolvedValue(mockGuardian);
-      vi.spyOn(learnerGuardianRepository, 'getLearnersForGuardian').mockResolvedValue([mockRelationship1]);
-      vi.spyOn(learnerRepository, 'getById').mockResolvedValue(mockLearner1);
+      vi.spyOn(guardianPortalAccessRepository, 'getByUserId').mockResolvedValue((mockPortalAccess) as any);
+      vi.spyOn(guardianRepository, 'getById').mockResolvedValue((mockGuardian) as any);
+      vi.spyOn(learnerGuardianRepository, 'getLearnersForGuardian').mockResolvedValue(([mockRelationship1]) as any);
+      vi.spyOn(learnerRepository, 'getById').mockResolvedValue((mockLearner1) as any);
     });
 
     it('getLearners returns safe summaries with attendance compliance and balance', async () => {
-      vi.spyOn(enrolmentRepository, 'getByLearner').mockResolvedValue([
+      vi.spyOn(enrolmentRepository, 'getByLearner').mockResolvedValue(([
         { programmeId: 'prog-1', groupId: 'grp-1', enrolmentStatus: 'active' } as never
-      ]);
-      vi.spyOn(programmeRepository, 'getById').mockResolvedValue({ id: 'prog-1', name: 'Violin Beginner' } as never);
-      vi.spyOn(programmeGroupRepository, 'getById').mockResolvedValue({ id: 'grp-1', name: 'Group A' } as never);
-      vi.spyOn(attendanceRepository, 'getByLearner').mockResolvedValue([
+      ]) as any);
+      vi.spyOn(programmeRepository, 'getById').mockResolvedValue(({ id: 'prog-1', name: 'Violin Beginner' } as never) as any);
+      vi.spyOn(programmeGroupRepository, 'getById').mockResolvedValue(({ id: 'grp-1', name: 'Group A' } as never) as any);
+      vi.spyOn(attendanceRepository, 'getByLearner').mockResolvedValue(([
         { attendanceStatus: 'present' },
         { attendanceStatus: 'present' },
         { attendanceStatus: 'late' }
-      ] as never);
-      vi.spyOn(invoiceRepository, 'getByLearner').mockResolvedValue([
+      ] as never) as any);
+      vi.spyOn(invoiceRepository, 'getByLearner').mockResolvedValue(([
         { invoiceStatus: 'issued', balance: 45000 } as never
-      ]);
+      ]) as any);
 
       const learners = await guardianPortalService.getLearners(orgId, userId);
 
@@ -402,16 +402,16 @@ describe('Phase 7A: Guardian Portal & External Access Tests', () => {
     });
 
     it('getAttendance returns breakdown counts and respects late policy', async () => {
-      vi.spyOn(attendanceRepository, 'getByLearner').mockResolvedValue([
+      vi.spyOn(attendanceRepository, 'getByLearner').mockResolvedValue(([
         { sessionId: 's1', attendanceStatus: 'present', createdAt: '2026-02-01T00:00:00Z' },
         { sessionId: 's2', attendanceStatus: 'late', createdAt: '2026-02-02T00:00:00Z' },
         { sessionId: 's3', attendanceStatus: 'absent', createdAt: '2026-02-03T00:00:00Z' }
-      ] as never);
-      vi.spyOn(sessionRepository, 'getById').mockResolvedValue({
+      ] as never) as any);
+      vi.spyOn(sessionRepository, 'getById').mockResolvedValue(({
         sessionDate: '2026-02-01',
         sessionType: 'rehearsal',
         startTime: '10:00'
-      } as never);
+      } as never) as any);
 
       const att = await guardianPortalService.getAttendance(orgId, userId, learnerId1);
 
@@ -424,10 +424,10 @@ describe('Phase 7A: Guardian Portal & External Access Tests', () => {
     });
 
     it('getEvents returns events linked to learner and hides unrelated ones', async () => {
-      vi.spyOn(eventParticipantRepository, 'getByOrganisation').mockResolvedValue([
+      vi.spyOn(eventParticipantRepository, 'getByOrganisation').mockResolvedValue(([
         { eventId: 'event-1', learnerId: learnerId1, participantStatus: 'registered' } as never,
         { eventId: 'event-other', learnerId: 'learner-unrelated', participantStatus: 'registered' } as never
-      ]);
+      ]) as any);
       vi.spyOn(eventRepository, 'getById').mockImplementation(async (_org, eid) => {
         if (eid === 'event-1') {
           return {
@@ -440,8 +440,8 @@ describe('Phase 7A: Guardian Portal & External Access Tests', () => {
         }
         return null;
       });
-      vi.spyOn(consentRequestRepository, 'getByOrganisation').mockResolvedValue([]);
-      vi.spyOn(transportPassengerRepository, 'getByOrganisation').mockResolvedValue([]);
+      vi.spyOn(consentRequestRepository, 'getByOrganisation').mockResolvedValue(([]) as any);
+      vi.spyOn(transportPassengerRepository, 'getByOrganisation').mockResolvedValue(([]) as any);
 
       const events = await guardianPortalService.getEvents(orgId, userId, learnerId1);
 
@@ -451,16 +451,16 @@ describe('Phase 7A: Guardian Portal & External Access Tests', () => {
     });
 
     it('submitConsent calls consentSubmissionService and audits GUARDIAN_SUBMIT_CONSENT', async () => {
-      vi.spyOn(consentRequestRepository, 'getById').mockResolvedValue({
+      vi.spyOn(consentRequestRepository, 'getById').mockResolvedValue(({
         id: 'req-1',
         eventId: 'event-1',
         learnerId: learnerId1
-      } as never);
+      } as never) as any);
 
-      const submitSpy = vi.spyOn(consentSubmissionService, 'submitConsent').mockResolvedValue({
+      const submitSpy = vi.spyOn(consentSubmissionService, 'submitConsent').mockResolvedValue(({
         id: 'sub-1',
         submissionStatus: 'submitted'
-      } as never);
+      } as never) as any);
 
       await guardianPortalService.submitConsent(orgId, userId, 'req-1', {
         participationApproved: true,
@@ -491,7 +491,7 @@ describe('Phase 7A: Guardian Portal & External Access Tests', () => {
     });
 
     it('getTransportPlans displays learner boarding and return without manifest leakage', async () => {
-      vi.spyOn(transportPassengerRepository, 'getByOrganisation').mockResolvedValue([
+      vi.spyOn(transportPassengerRepository, 'getByOrganisation').mockResolvedValue(([
         {
           id: 'pass-1',
           eventTransportPlanId: 'plan-1',
@@ -499,8 +499,8 @@ describe('Phase 7A: Guardian Portal & External Access Tests', () => {
           boardingStatus: 'boarded',
           returnStatus: 'planned'
         } as never
-      ]);
-      vi.spyOn(eventTransportPlanRepository, 'getById').mockResolvedValue({
+      ]) as any);
+      vi.spyOn(eventTransportPlanRepository, 'getById').mockResolvedValue(({
         id: 'plan-1',
         eventId: 'event-1',
         planName: 'Bus Alpha',
@@ -509,8 +509,8 @@ describe('Phase 7A: Guardian Portal & External Access Tests', () => {
         departureDate: '2026-06-10',
         departureTime: '08:00',
         returnTime: '18:00'
-      } as never);
-      vi.spyOn(eventRepository, 'getById').mockResolvedValue({ name: 'Winter Tour' } as never);
+      } as never) as any);
+      vi.spyOn(eventRepository, 'getById').mockResolvedValue(({ name: 'Winter Tour' } as never) as any);
 
       const plans = await guardianPortalService.getTransportPlans(orgId, userId, learnerId1);
 
@@ -521,7 +521,7 @@ describe('Phase 7A: Guardian Portal & External Access Tests', () => {
     });
 
     it('getFinance returns invoice and payment history with banking details', async () => {
-      vi.spyOn(invoiceRepository, 'getByLearner').mockResolvedValue([
+      vi.spyOn(invoiceRepository, 'getByLearner').mockResolvedValue(([
         {
           id: 'inv-1',
           invoiceNumber: 'INV-2026-001',
@@ -532,11 +532,11 @@ describe('Phase 7A: Guardian Portal & External Access Tests', () => {
           invoiceStatus: 'issued',
           dueDate: '2026-03-31'
         } as never
-      ]);
-      vi.spyOn(invoiceLineItemRepository, 'getByInvoice').mockResolvedValue([
+      ]) as any);
+      vi.spyOn(invoiceLineItemRepository, 'getByInvoice').mockResolvedValue(([
         { description: 'Term 1 Tuition', quantity: 1, unitAmount: 50000, lineTotal: 50000 } as never
-      ]);
-      vi.spyOn(paymentRepository, 'getByLearner').mockResolvedValue([
+      ]) as any);
+      vi.spyOn(paymentRepository, 'getByLearner').mockResolvedValue(([
         {
           id: 'pay-1',
           amount: 20000,
@@ -544,8 +544,8 @@ describe('Phase 7A: Guardian Portal & External Access Tests', () => {
           paymentStatus: 'success',
           createdAt: '2026-02-15T00:00:00Z'
         } as never
-      ]);
-      vi.spyOn(paymentAllocationRepository, 'getByOrganisation').mockResolvedValue([]);
+      ]) as any);
+      vi.spyOn(paymentAllocationRepository, 'getByOrganisation').mockResolvedValue(([]) as any);
 
       const fin = await guardianPortalService.getFinance(orgId, userId, learnerId1);
 
@@ -558,7 +558,7 @@ describe('Phase 7A: Guardian Portal & External Access Tests', () => {
     });
 
     it('getDocuments filters out internal-only documents and presents portalVisible documents', async () => {
-      vi.spyOn(documentRepository, 'getByOrganisation').mockResolvedValue([
+      vi.spyOn(documentRepository, 'getByOrganisation').mockResolvedValue(([
         {
           id: 'doc-internal',
           name: 'Staff Confidential Notes',
@@ -572,8 +572,8 @@ describe('Phase 7A: Guardian Portal & External Access Tests', () => {
           portalVisibility: 'guardian',
           downloadUrl: 'https://example.com/handbook.pdf'
         } as never
-      ]);
-      vi.spyOn(documentLinkRepository, 'getByOrganisation').mockResolvedValue([]);
+      ]) as any);
+      vi.spyOn(documentLinkRepository, 'getByOrganisation').mockResolvedValue(([]) as any);
 
       const docs = await guardianPortalService.getDocuments(orgId, userId);
 
@@ -583,10 +583,10 @@ describe('Phase 7A: Guardian Portal & External Access Tests', () => {
     });
 
     it('getMessages shows only communications sent to this guardian without exposing other recipients', async () => {
-      vi.spyOn(communicationRecipientRepository, 'getByOrganisation').mockResolvedValue([
+      vi.spyOn(communicationRecipientRepository, 'getByOrganisation').mockResolvedValue(([
         { communicationId: 'comm-1', guardianId, recipientEmail: 'zodwa@example.com' } as never,
         { communicationId: 'comm-other', guardianId: 'other-guardian' } as never
-      ]);
+      ]) as any);
       vi.spyOn(communicationRepository, 'getById').mockImplementation(async (_org, cid) => {
         if (cid === 'comm-1') {
           return {
@@ -609,7 +609,7 @@ describe('Phase 7A: Guardian Portal & External Access Tests', () => {
     });
 
     it('updateProfile directly updates contact info when allowDirectProfileEdit is true', async () => {
-      const updateSpy = vi.spyOn(guardianRepository, 'update').mockResolvedValue({} as never);
+      const updateSpy = vi.spyOn(guardianRepository, 'update').mockResolvedValue(({} as never) as any);
 
       const res = await guardianPortalService.updateProfile(orgId, userId, {
         mobileNumber: '+27829998877',
@@ -638,14 +638,14 @@ describe('Phase 7A: Guardian Portal & External Access Tests', () => {
     });
 
     it('updateProfile creates a change request when allowDirectProfileEdit is false', async () => {
-      vi.spyOn(organisationSettingsService, 'getSettings').mockResolvedValue({
+      vi.spyOn(organisationSettingsService, 'getSettings').mockResolvedValue(({
         portal: { ...defaultPortalSettings, allowDirectProfileEdit: false }
-      } as never);
+      } as never) as any);
 
-      const createReqSpy = vi.spyOn(portalChangeRequestRepository, 'create').mockResolvedValue({
+      const createReqSpy = vi.spyOn(portalChangeRequestRepository, 'create').mockResolvedValue(({
         id: 'cr-1',
         requestStatus: 'pending'
-      } as never);
+      } as never) as any);
 
       const res = await guardianPortalService.updateProfile(orgId, userId, {
         mobileNumber: '+27829998877'

@@ -1,31 +1,28 @@
-import { query, where, getDocs, doc, setDoc } from 'firebase/firestore';
+import { where, doc, setDoc } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { BaseRepository } from './BaseRepository';
 import type { OrganisationCalendarPeriod, CalendarPeriodStatus } from '../types';
+import { filterResultSet, type ResultSet } from '../types';
 
 export class OrganisationCalendarPeriodRepository extends BaseRepository<OrganisationCalendarPeriod> {
   constructor() {
     super('organisationCalendarPeriods');
   }
 
-  async getByYear(organisationId: string, year: number): Promise<OrganisationCalendarPeriod[]> {
-    const q = query(
-      this.getCollection(),
-      where('organisationId', '==', organisationId),
-      where('calendarYear', '==', year)
+  async getByYear(organisationId: string, year: number): Promise<ResultSet<OrganisationCalendarPeriod>> {
+    return this.getAllByOrganisation(organisationId, [where('calendarYear', '==', year)]);
+  }
+
+  async getActive(organisationId: string): Promise<ResultSet<OrganisationCalendarPeriod>> {
+    return this.getAllByOrganisation(organisationId, [where('periodStatus', '==', 'active')]);
+  }
+
+  async getForDate(organisationId: string, date: string): Promise<ResultSet<OrganisationCalendarPeriod>> {
+    const all = await this.getAllByOrganisation(organisationId);
+    return filterResultSet(
+      all,
+      p => p.startDate <= date && p.endDate >= date && p.periodStatus !== 'archived',
     );
-    const snap = await getDocs(q);
-    return snap.docs.map(d => d.data() as OrganisationCalendarPeriod);
-  }
-
-  async getActive(organisationId: string): Promise<OrganisationCalendarPeriod[]> {
-    const all = await this.getByOrganisation(organisationId);
-    return all.filter(p => p.periodStatus === 'active');
-  }
-
-  async getForDate(organisationId: string, date: string): Promise<OrganisationCalendarPeriod[]> {
-    const all = await this.getByOrganisation(organisationId);
-    return all.filter(p => p.startDate <= date && p.endDate >= date && p.periodStatus !== 'archived');
   }
 
   async updateStatus(

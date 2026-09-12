@@ -24,7 +24,7 @@ import { staffRepository } from '../../repositories/staffRepository';
 
 vi.mock('../auditService', () => ({
   auditService: {
-    log: vi.fn().mockResolvedValue(undefined)
+    log: vi.fn().mockResolvedValue((undefined) as any)
   }
 }));
 
@@ -32,8 +32,8 @@ vi.mock('../auditService', () => ({
 vi.mock('firebase/storage', () => ({
   getStorage: vi.fn().mockReturnValue({}),
   ref: vi.fn().mockReturnValue({ fullPath: 'mock/path' }),
-  uploadBytes: vi.fn().mockResolvedValue({ ref: { fullPath: 'mock/path' } }),
-  getDownloadURL: vi.fn().mockResolvedValue('https://firebasestorage.googleapis.com/v0/b/test/mock.pdf')
+  uploadBytes: vi.fn().mockResolvedValue(({ ref: { fullPath: 'mock/path' } }) as any),
+  getDownloadURL: vi.fn().mockResolvedValue(('https://firebasestorage.googleapis.com/v0/b/test/mock.pdf') as any)
 }));
 
 describe('Phase 4B: Communication & Documents Integrity Tests', () => {
@@ -198,16 +198,16 @@ describe('Phase 4B: Communication & Documents Integrity Tests', () => {
     it('deduplicates guardian recipients having multiple enrolled learners in the same programme', async () => {
       vi.spyOn(guardianRepository, 'getByOrganisation').mockResolvedValue([
         { id: 'g-1', firstName: 'Bongani', lastName: 'Khuzwayo', email: 'bongani@arts.za', mobileNumber: '0821112222', organisationId: orgId } as any
-      ]);
+      ] as any);
       vi.spyOn(learnerRepository, 'getByOrganisation').mockResolvedValue([
         { id: 'l-1', firstName: 'Zola', lastName: 'Khuzwayo', organisationId: orgId } as any,
         { id: 'l-2', firstName: 'Siphiwe', lastName: 'Khuzwayo', organisationId: orgId } as any
-      ]);
+      ] as any);
       vi.spyOn(learnerGuardianRepository, 'getByOrganisation').mockResolvedValue([
         { id: 'lg-1', guardianId: 'g-1', learnerId: 'l-1', receivesCommunication: true, organisationId: orgId } as any,
         { id: 'lg-2', guardianId: 'g-1', learnerId: 'l-2', receivesCommunication: true, organisationId: orgId } as any
-      ]);
-      vi.spyOn(staffRepository, 'getByOrganisation').mockResolvedValue([]);
+      ] as any);
+      vi.spyOn(staffRepository, 'getByOrganisation').mockResolvedValue(([]) as any);
 
       const result = await recipientResolverService.resolveAudience(orgId, {
         audienceType: 'all_guardians',
@@ -278,7 +278,7 @@ describe('Phase 4B: Communication & Documents Integrity Tests', () => {
         updatedBy: actorId
       } as any);
 
-      vi.spyOn(documentRepository, 'update').mockResolvedValue(undefined);
+      vi.spyOn(documentRepository, 'update').mockResolvedValue((undefined) as any);
       vi.spyOn(documentVersionRepository, 'create').mockResolvedValue({} as any);
 
       const validFile = new File(['%PDF-1.4 sample'], 'indemnity.pdf', { type: 'application/pdf' });
@@ -318,8 +318,8 @@ describe('Phase 4B: Communication & Documents Integrity Tests', () => {
       };
 
       vi.spyOn(documentRepository, 'getById').mockResolvedValue(existingDoc as any);
-      vi.spyOn(documentRepository, 'update').mockResolvedValue(undefined);
-      vi.spyOn(documentVersionRepository, 'getByOrganisation').mockResolvedValue([
+      vi.spyOn(documentRepository, 'update').mockResolvedValue((undefined) as any);
+      vi.spyOn(documentVersionRepository, 'getByOrganisation').mockResolvedValue(([
         {
           id: 'v-1',
           organisationId: orgId,
@@ -332,8 +332,8 @@ describe('Phase 4B: Communication & Documents Integrity Tests', () => {
           createdAt: '2026-09-01T10:00:00Z',
           createdBy: actorId
         } as any
-      ]);
-      vi.spyOn(documentVersionRepository, 'update').mockResolvedValue(undefined);
+      ]) as any);
+      vi.spyOn(documentVersionRepository, 'update').mockResolvedValue((undefined) as any);
       vi.spyOn(documentVersionRepository, 'create').mockResolvedValue({
         id: 'v-2',
         organisationId: orgId,
@@ -372,7 +372,7 @@ describe('Phase 4B: Communication & Documents Integrity Tests', () => {
         venue: 'Linder Auditorium'
       } as any);
 
-      vi.spyOn(eventScheduleRepository, 'getByOrganisation').mockResolvedValue([
+      vi.spyOn(eventScheduleRepository, 'getByOrganisation').mockResolvedValue(([
         {
           id: 'sch-1',
           organisationId: orgId,
@@ -383,9 +383,9 @@ describe('Phase 4B: Communication & Documents Integrity Tests', () => {
           endTime: '18:15',
           venueArea: 'Backstage'
         } as any
-      ]);
+      ]) as any);
 
-      vi.spyOn(eventPerformanceRepository, 'getByOrganisation').mockResolvedValue([
+      vi.spyOn(eventPerformanceRepository, 'getByOrganisation').mockResolvedValue(([
         {
           id: 'perf-1',
           organisationId: orgId,
@@ -396,7 +396,7 @@ describe('Phase 4B: Communication & Documents Integrity Tests', () => {
           estimatedDurationMinutes: 8,
           performanceStatus: 'confirmed'
         } as any
-      ]);
+      ]) as any);
 
       vi.spyOn(documentRepository, 'create').mockResolvedValue({ id: 'doc-gen-1' } as any);
       vi.spyOn(documentLinkRepository, 'create').mockResolvedValue({ id: 'link-gen-1' } as any);
@@ -428,15 +428,15 @@ describe('Phase 4B: Communication & Documents Integrity Tests', () => {
 
       vi.spyOn(transportVehicleRepository, 'getByOrganisation').mockResolvedValue([
         { id: 'veh-1', vehicleName: 'Coach A', registrationNumber: 'CA 123-456', capacity: 60 } as any
-      ]);
+      ] as any);
 
       vi.spyOn(transportPassengerRepository, 'getByOrganisation').mockResolvedValue([
         { id: 'p-1', eventTransportPlanId: 'tp-1', passengerType: 'learner', learnerId: 'l-1', seatNumber: '12' } as any
-      ]);
+      ] as any);
 
       vi.spyOn(learnerRepository, 'getByOrganisation').mockResolvedValue([
         { id: 'l-1', firstName: 'Kabelo', lastName: 'Mokoena' } as any
-      ]);
+      ] as any);
 
       vi.spyOn(documentRepository, 'create').mockResolvedValue({ id: 'doc-manifest-1' } as any);
       vi.spyOn(documentLinkRepository, 'create').mockResolvedValue({ id: 'link-manifest-1' } as any);

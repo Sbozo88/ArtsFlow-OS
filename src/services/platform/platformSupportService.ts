@@ -22,7 +22,7 @@ export class PlatformSupportService {
       subscriptionResolverService.getCurrentSubscription(organisationId),
       customerLifecycleService.getLifecycleState(organisationId),
       usageMeteringService.getUsageMeters(organisationId).catch(() => null),
-      organisationMembershipRepository.getByOrganisation(organisationId).catch(() => []),
+      organisationMembershipRepository.getByOrganisation(organisationId).then(r => r).catch(() => []),
       organisationReadinessService.evaluateReadiness(organisationId).catch(() => null)
     ]);
 

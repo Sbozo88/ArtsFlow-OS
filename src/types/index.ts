@@ -1,3 +1,4 @@
+export * from './ResultSet';
 export type RecordStatus = 'active' | 'inactive' | 'archived' | 'deleted';
 
 export interface BaseRecord {
@@ -9,6 +10,7 @@ export interface BaseRecord {
   updatedBy: string;
   status: RecordStatus;
   isDemoRecord?: boolean;
+  schemaVersion?: number;
 }
 
 export type TenantStatus =
@@ -448,6 +450,7 @@ export type AuditAction =
   | 'LINK_SESSION_REPERTOIRE'
   | 'ASSESS_MUSIC'
   | 'CREATE_DANCE_LEVEL'
+  | 'BULK_IMPORT_COMPLETED'
   | 'UPDATE_DANCE_LEVEL'
   | 'ARCHIVE_DANCE_LEVEL'
   | 'CREATE_CHOREOGRAPHY'
@@ -2952,3 +2955,27 @@ export interface PilotKpis {
 
 
 
+
+export type ImportJobStatus = 'draft' | 'mapping' | 'validating' | 'ready' | 'processing' | 'completed' | 'failed' | 'cancelled';
+export type ImportMode = 'create_only' | 'create_update' | 'dry_run';
+
+export interface ImportJob extends BaseRecord {
+  entityType: 'learner' | 'staff' | 'guardian' | 'programme' | 'group' | 'enrolment';
+  jobStatus: ImportJobStatus;
+  totalRows: number;
+  validRows: number;
+  invalidRows: number;
+  importedRows: number;
+  updatedRows: number;
+  skippedRows: number;
+  failedRows: number;
+  validationSummary?: {
+    valid: boolean;
+    errors?: Array<{ row: number; message: string }>;
+  };
+  fileUrl?: string;
+  mappingConfig?: Record<string, string>;
+  mode: ImportMode;
+  startedAt?: string;
+  completedAt?: string;
+}

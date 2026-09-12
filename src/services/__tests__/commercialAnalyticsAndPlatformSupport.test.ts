@@ -266,7 +266,7 @@ describe('Fast Phase 5: Commercial Analytics & Platform Support', () => {
 
   describe('CommercialAnalyticsService', () => {
     it('aggregates platform totals, customer metrics, and MRR correctly', async () => {
-      vi.mocked(subscriptionPlanService.listPlans).mockResolvedValue(mockPlans);
+      vi.mocked(subscriptionPlanService.listPlans).mockResolvedValue((mockPlans) as any);
       vi.mocked(getDocs).mockImplementation(async (query: any) => {
         const collName = query?.name;
         if (collName === 'organisations') {
@@ -311,7 +311,7 @@ describe('Fast Phase 5: Commercial Analytics & Platform Support', () => {
     });
 
     it('handles empty database gracefully with zero metrics', async () => {
-      vi.mocked(subscriptionPlanService.listPlans).mockResolvedValue([]);
+      vi.mocked(subscriptionPlanService.listPlans).mockResolvedValue(([]) as any);
       vi.mocked(getDocs).mockResolvedValue({
         forEach: () => {}
       } as any);
@@ -326,8 +326,8 @@ describe('Fast Phase 5: Commercial Analytics & Platform Support', () => {
 
   describe('PlatformSupportService', () => {
     it('generates a comprehensive diagnostic report for a healthy tenant', async () => {
-      vi.mocked(organisationRepository.getById).mockResolvedValue(mockOrgs[0]);
-      vi.mocked(subscriptionResolverService.getCurrentSubscription).mockResolvedValue(mockSubscriptions[0]);
+      vi.mocked(organisationRepository.getById).mockResolvedValue((mockOrgs[0]) as any);
+      vi.mocked(subscriptionResolverService.getCurrentSubscription).mockResolvedValue((mockSubscriptions[0]) as any);
       vi.mocked(customerLifecycleService.getLifecycleState).mockResolvedValue({
         organisationId: 'org_1',
         tenantStatus: 'active',
@@ -353,7 +353,7 @@ describe('Fast Phase 5: Commercial Analytics & Platform Support', () => {
         anyCritical: false,
         lastSyncedAt: new Date().toISOString()
       });
-      vi.mocked(organisationMembershipRepository.getByOrganisation).mockResolvedValue([
+      vi.mocked(organisationMembershipRepository.getByOrganisation).mockResolvedValue(([
         {
           id: 'mem_1',
           organisationId: 'org_1',
@@ -368,12 +368,12 @@ describe('Fast Phase 5: Commercial Analytics & Platform Support', () => {
           updatedBy: 'sys',
           status: 'active'
         }
-      ]);
-      vi.mocked(organisationReadinessService.evaluateReadiness).mockResolvedValue({
+      ]) as any);
+      vi.mocked(organisationReadinessService.evaluateReadiness).mockResolvedValue(({
         isReady: true,
         percentage: 100,
         conditions: []
-      });
+      }) as any);
 
       const report = await platformSupportService.generateDiagnosticReport('org_1');
 
@@ -385,8 +385,8 @@ describe('Fast Phase 5: Commercial Analytics & Platform Support', () => {
     });
 
     it('identifies health penalties and warnings for problematic tenants', async () => {
-      vi.mocked(organisationRepository.getById).mockResolvedValue(mockOrgs[2]); // restricted
-      vi.mocked(subscriptionResolverService.getCurrentSubscription).mockResolvedValue(mockSubscriptions[2]);
+      vi.mocked(organisationRepository.getById).mockResolvedValue((mockOrgs[2]) as any); // restricted
+      vi.mocked(subscriptionResolverService.getCurrentSubscription).mockResolvedValue((mockSubscriptions[2]) as any);
       vi.mocked(customerLifecycleService.getLifecycleState).mockResolvedValue({
         organisationId: 'org_3',
         tenantStatus: 'restricted',
@@ -410,8 +410,8 @@ describe('Fast Phase 5: Commercial Analytics & Platform Support', () => {
         lastSyncedAt: new Date().toISOString()
       });
       // No active admin
-      vi.mocked(organisationMembershipRepository.getByOrganisation).mockResolvedValue([]);
-      vi.mocked(organisationReadinessService.evaluateReadiness).mockResolvedValue({
+      vi.mocked(organisationMembershipRepository.getByOrganisation).mockResolvedValue(([]) as any);
+      vi.mocked(organisationReadinessService.evaluateReadiness).mockResolvedValue(({
         isReady: false,
         percentage: 40,
         conditions: [
@@ -423,7 +423,7 @@ describe('Fast Phase 5: Commercial Analytics & Platform Support', () => {
             required: true
           }
         ]
-      });
+      }) as any);
 
       const report = await platformSupportService.generateDiagnosticReport('org_3');
 
@@ -472,8 +472,8 @@ describe('Fast Phase 5: Commercial Analytics & Platform Support', () => {
     });
 
     it('extends trial period and updates subscription and audit log', async () => {
-      vi.mocked(subscriptionResolverService.getCurrentSubscription).mockResolvedValue(mockSubscriptions[1]);
-      vi.mocked(organisationRepository.getById).mockResolvedValue(mockOrgs[1]);
+      vi.mocked(subscriptionResolverService.getCurrentSubscription).mockResolvedValue((mockSubscriptions[1]) as any);
+      vi.mocked(organisationRepository.getById).mockResolvedValue((mockOrgs[1]) as any);
 
       await platformSupportService.extendTrial('org_2', 'support_actor', 14, 'Customer requested extension');
 
@@ -494,8 +494,8 @@ describe('Fast Phase 5: Commercial Analytics & Platform Support', () => {
     });
 
     it('grants grace extension and lifts restricted state if active', async () => {
-      vi.mocked(subscriptionResolverService.getCurrentSubscription).mockResolvedValue(mockSubscriptions[2]);
-      vi.mocked(organisationRepository.getById).mockResolvedValue(mockOrgs[2]); // restricted
+      vi.mocked(subscriptionResolverService.getCurrentSubscription).mockResolvedValue((mockSubscriptions[2]) as any);
+      vi.mocked(organisationRepository.getById).mockResolvedValue((mockOrgs[2]) as any); // restricted
 
       await platformSupportService.grantPastDueGrace('org_3', 'support_actor', 7, 'Grace extension granted');
 

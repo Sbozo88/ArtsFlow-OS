@@ -43,6 +43,7 @@ export const instrumentService = {
   },
 
   async getInstruments(orgId: string): Promise<Instrument[]> {
-    return instrumentRepository.getByOrganisation(orgId);
+    const result = await instrumentRepository.getByOrganisation(orgId);
+    return result;
   }
 };

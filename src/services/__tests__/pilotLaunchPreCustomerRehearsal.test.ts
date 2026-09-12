@@ -107,10 +107,10 @@ describe('ArtsFlow OS v1.1 — Pilot Launch Readiness & Final Pre-Customer Rehea
       expect(DEMO_DATA.organisation.billingMode).toBe('complimentary');
 
       // Test commercial analytics exclusion
-      vi.spyOn(organisationRepository, 'getAll').mockResolvedValue([
+      vi.spyOn(organisationRepository, 'getAll').mockResolvedValue(([
         DEMO_DATA.organisation as unknown as Organisation,
         mockHarmonyOrg
-      ]);
+      ]) as any);
 
       const testSubs: Subscription[] = [
         {
@@ -207,10 +207,10 @@ describe('ArtsFlow OS v1.1 — Pilot Launch Readiness & Final Pre-Customer Rehea
   // ─────────────────────────────────────────────────────────────────────────────
   describe('2. New Customer Onboarding Rehearsal (Harmony School of Arts)', () => {
     it('provisions school on 14-Day Professional Trial without requiring manual database edits', async () => {
-      const createSpy = vi.spyOn(platformOrganisationService, 'createOrganisation').mockResolvedValue({
+      const createSpy = vi.spyOn(platformOrganisationService, 'createOrganisation').mockResolvedValue(({
         organisation: mockHarmonyOrg,
         adminMembership: mockAdminMembership
-      });
+      }) as any);
 
       const result = await platformOrganisationService.createOrganisation({
         name: 'Harmony School of Arts — Pilot Test',
@@ -715,7 +715,7 @@ describe('ArtsFlow OS v1.1 — Pilot Launch Readiness & Final Pre-Customer Rehea
   // ─────────────────────────────────────────────────────────────────────────────
   describe('9. Customer Feedback & Activation Progression', () => {
     it('allows Organisation Admin to submit feedback and verifies tenant isolation', async () => {
-      const submitSpy = vi.spyOn(feedbackService, 'submitFeedback').mockResolvedValue({
+      const submitSpy = vi.spyOn(feedbackService, 'submitFeedback').mockResolvedValue(({
         id: 'fb_harmony_01',
         organisationId: rehearsalOrgId,
         organisationName: 'Harmony School of Arts — Pilot Test',
@@ -728,7 +728,7 @@ describe('ArtsFlow OS v1.1 — Pilot Launch Readiness & Final Pre-Customer Rehea
         status: 'new',
         createdAt: '2026-09-02T12:00:00Z',
         updatedAt: '2026-09-02T12:00:00Z'
-      });
+      }) as any);
 
       const fb = await feedbackService.submitFeedback('usr_harmony_admin', {
         organisationId: rehearsalOrgId,
@@ -743,7 +743,7 @@ describe('ArtsFlow OS v1.1 — Pilot Launch Readiness & Final Pre-Customer Rehea
     });
 
     it('calculates deterministic activation progression score (0 to 100) across operational categories', async () => {
-      vi.spyOn(usageMeteringService, 'getUsageMeters').mockResolvedValue({
+      vi.spyOn(usageMeteringService, 'getUsageMeters').mockResolvedValue(({
         organisationId: rehearsalOrgId,
         planId: 'plan_professional',
         planName: 'ArtsFlow Professional',
@@ -754,7 +754,7 @@ describe('ArtsFlow OS v1.1 — Pilot Launch Readiness & Final Pre-Customer Rehea
         anyWarning: false,
         anyCritical: false,
         anyExceeded: false
-      } as unknown as OrganisationUsageSummary);
+      } as unknown as OrganisationUsageSummary) as any);
 
       const scoreResult = await customerActivationService.calculateActivationScore(rehearsalOrgId);
       expect(scoreResult.totalScore).toBeGreaterThanOrEqual(0);
@@ -769,7 +769,7 @@ describe('ArtsFlow OS v1.1 — Pilot Launch Readiness & Final Pre-Customer Rehea
         tenantStatus: 'restricted'
       };
 
-      vi.spyOn(organisationRepository, 'getAll').mockResolvedValue([restrictedOrg]);
+      vi.spyOn(organisationRepository, 'getAll').mockResolvedValue(([restrictedOrg]) as any);
 
       const items = await customerActivationService.getNeedsAttentionList();
       expect(items.some((i) => i.organisationId === 'org_rehearsal_restricted' && i.category === 'restricted')).toBe(true);

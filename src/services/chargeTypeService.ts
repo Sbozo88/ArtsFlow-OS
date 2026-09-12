@@ -4,7 +4,8 @@ import type { ChargeType } from '../types';
 
 export const chargeTypeService = {
   async getChargeTypes(organisationId: string): Promise<ChargeType[]> {
-    return chargeTypeRepository.getByOrganisation(organisationId);
+    const rs = await chargeTypeRepository.getByOrganisation(organisationId);
+    return rs;
   },
 
   async getChargeTypeById(organisationId: string, id: string): Promise<ChargeType | null> {

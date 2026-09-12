@@ -1,19 +1,26 @@
 import { BaseRepository } from './BaseRepository';
 import type { StaffAvailability, AvailabilityStatus } from '../types';
+import { filterResultSet, type ResultSet } from '../types';
+import { where } from 'firebase/firestore';
 
 class StaffAvailabilityRepository extends BaseRepository<StaffAvailability> {
   constructor() {
     super('staffAvailability');
   }
 
-  async getByStaffId(organisationId: string, staffId: string): Promise<StaffAvailability[]> {
-    const items = await this.getByOrganisation(organisationId);
-    return items.filter(a => a.staffId === staffId && a.availabilityStatus === 'active');
+  async getByStaffId(organisationId: string, staffId: string): Promise<ResultSet<StaffAvailability>> {
+    return this.getAllByOrganisation(organisationId, [
+      where('staffId', '==', staffId),
+      where('availabilityStatus', '==', 'active')
+    ]);
   }
 
-  async getForDate(organisationId: string, staffId: string, date: string, dayOfWeek: number): Promise<StaffAvailability[]> {
+  async getForDate(organisationId: string, staffId: string, date: string, dayOfWeek: number): Promise<ResultSet<StaffAvailability>> {
     const items = await this.getByStaffId(organisationId, staffId);
-    return items.filter(a => (a.date && a.date === date) || (a.dayOfWeek !== undefined && a.dayOfWeek === dayOfWeek));
+    return filterResultSet(
+      items,
+      a => (a.date && a.date === date) || (a.dayOfWeek !== undefined && a.dayOfWeek === dayOfWeek),
+    );
   }
 
   async updateStatus(organisationId: string, actorId: string, id: string, availabilityStatus: AvailabilityStatus): Promise<void> {

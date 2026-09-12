@@ -13,7 +13,7 @@ import { transportPassengerRepository } from '../../repositories/transportPassen
 
 vi.mock('../auditService', () => ({
   auditService: {
-    log: vi.fn().mockResolvedValue(undefined)
+    log: vi.fn().mockResolvedValue((undefined) as any)
   }
 }));
 
@@ -27,26 +27,26 @@ describe('Phase 3B: Consent & Transport Integrity Tests', () => {
 
   describe('Consent Request & Submission Rules', () => {
     it('prevents duplicate active consent requests for same event, learner, and template', async () => {
-      vi.spyOn(eventRepository, 'getById').mockResolvedValue({
+      vi.spyOn(eventRepository, 'getById').mockResolvedValue(({
         id: 'event-1',
         organisationId: orgId,
         name: 'Annual Concert'
-      } as never);
+      } as never) as any);
 
-      vi.spyOn(learnerRepository, 'getById').mockResolvedValue({
+      vi.spyOn(learnerRepository, 'getById').mockResolvedValue(({
         id: 'learner-1',
         organisationId: orgId,
         firstName: 'Thabo',
         lastName: 'Molefe'
-      } as never);
+      } as never) as any);
 
-      vi.spyOn(consentTemplateRepository, 'getById').mockResolvedValue({
+      vi.spyOn(consentTemplateRepository, 'getById').mockResolvedValue(({
         id: 'template-1',
         organisationId: orgId,
         name: 'General Consent'
-      } as never);
+      } as never) as any);
 
-      vi.spyOn(consentRequestRepository, 'getByOrganisation').mockResolvedValue([
+      vi.spyOn(consentRequestRepository, 'getByOrganisation').mockResolvedValue(([
         {
           id: 'req-existing',
           organisationId: orgId,
@@ -55,7 +55,7 @@ describe('Phase 3B: Consent & Transport Integrity Tests', () => {
           templateId: 'template-1',
           requestStatus: 'pending'
         } as never
-      ]);
+      ]) as any);
 
       await expect(
         consentRequestService.createConsentRequest(orgId, {
@@ -69,7 +69,7 @@ describe('Phase 3B: Consent & Transport Integrity Tests', () => {
     });
 
     it('rejects cross-organisation event or learner when creating consent request', async () => {
-      vi.spyOn(eventRepository, 'getById').mockResolvedValue(null); // cross-org lookup returns null
+      vi.spyOn(eventRepository, 'getById').mockResolvedValue((null) as any); // cross-org lookup returns null
 
       await expect(
         consentRequestService.createConsentRequest(orgId, {
@@ -83,12 +83,12 @@ describe('Phase 3B: Consent & Transport Integrity Tests', () => {
     });
 
     it('preserves historical consent submissions by superseding instead of overwriting', async () => {
-      vi.spyOn(consentRequestRepository, 'getById').mockResolvedValue({
+      vi.spyOn(consentRequestRepository, 'getById').mockResolvedValue(({
         id: 'req-1',
         organisationId: orgId,
         eventId: 'event-1',
         learnerId: 'learner-1'
-      } as never);
+      } as never) as any);
 
       const oldSubmission = {
         id: 'sub-old',
@@ -101,15 +101,15 @@ describe('Phase 3B: Consent & Transport Integrity Tests', () => {
         submissionStatus: 'submitted'
       };
 
-      vi.spyOn(consentSubmissionRepository, 'getByOrganisation').mockResolvedValue([oldSubmission as never]);
-      vi.spyOn(consentRequestRepository, 'update').mockResolvedValue(undefined);
-      const updateSpy = vi.spyOn(consentSubmissionRepository, 'update').mockResolvedValue(undefined);
-      const createSpy = vi.spyOn(consentSubmissionRepository, 'create').mockResolvedValue({
+      vi.spyOn(consentSubmissionRepository, 'getByOrganisation').mockResolvedValue(([oldSubmission as never]) as any);
+      vi.spyOn(consentRequestRepository, 'update').mockResolvedValue((undefined) as any);
+      const updateSpy = vi.spyOn(consentSubmissionRepository, 'update').mockResolvedValue((undefined) as any);
+      const createSpy = vi.spyOn(consentSubmissionRepository, 'create').mockResolvedValue(({
         id: 'sub-new',
         organisationId: orgId,
         consentRequestId: 'req-1',
         submissionStatus: 'submitted'
-      } as never);
+      } as never) as any);
 
       await consentSubmissionService.submitConsent(orgId, {
         consentRequestId: 'req-1',
@@ -156,17 +156,17 @@ describe('Phase 3B: Consent & Transport Integrity Tests', () => {
     });
 
     it('prevents assigning passengers when vehicle is at capacity', async () => {
-      vi.spyOn(eventTransportPlanRepository, 'getById').mockResolvedValue({
+      vi.spyOn(eventTransportPlanRepository, 'getById').mockResolvedValue(({
         id: 'plan-1',
         organisationId: orgId,
         eventId: 'event-1',
         vehicleCapacity: 2
-      } as never);
+      } as never) as any);
 
-      vi.spyOn(transportPassengerRepository, 'getByOrganisation').mockResolvedValue([
+      vi.spyOn(transportPassengerRepository, 'getByOrganisation').mockResolvedValue(([
         { id: 'p1', eventTransportPlanId: 'plan-1', learnerId: 'l1', passengerType: 'learner' },
         { id: 'p2', eventTransportPlanId: 'plan-1', learnerId: 'l2', passengerType: 'learner' }
-      ] as never);
+      ] as never) as any);
 
       await expect(
         transportPassengerService.addPassenger(orgId, {
@@ -180,16 +180,16 @@ describe('Phase 3B: Consent & Transport Integrity Tests', () => {
     });
 
     it('prevents duplicate passenger assignment to same transport plan', async () => {
-      vi.spyOn(eventTransportPlanRepository, 'getById').mockResolvedValue({
+      vi.spyOn(eventTransportPlanRepository, 'getById').mockResolvedValue(({
         id: 'plan-1',
         organisationId: orgId,
         eventId: 'event-1',
         vehicleCapacity: 50
-      } as never);
+      } as never) as any);
 
-      vi.spyOn(transportPassengerRepository, 'getByOrganisation').mockResolvedValue([
+      vi.spyOn(transportPassengerRepository, 'getByOrganisation').mockResolvedValue(([
         { id: 'p1', eventTransportPlanId: 'plan-1', learnerId: 'learner-1', passengerType: 'learner' }
-      ] as never);
+      ] as never) as any);
 
       await expect(
         transportPassengerService.addPassenger(orgId, {
@@ -203,16 +203,16 @@ describe('Phase 3B: Consent & Transport Integrity Tests', () => {
     });
 
     it('blocks learner transport assignment if transport consent is not approved, unless overridden', async () => {
-      vi.spyOn(eventTransportPlanRepository, 'getById').mockResolvedValue({
+      vi.spyOn(eventTransportPlanRepository, 'getById').mockResolvedValue(({
         id: 'plan-1',
         organisationId: orgId,
         eventId: 'event-1',
         vehicleCapacity: 50
-      } as never);
+      } as never) as any);
 
-      vi.spyOn(transportPassengerRepository, 'getByOrganisation').mockResolvedValue([]);
+      vi.spyOn(transportPassengerRepository, 'getByOrganisation').mockResolvedValue(([]) as any);
       // No approved consent
-      vi.spyOn(consentSubmissionRepository, 'getByOrganisation').mockResolvedValue([]);
+      vi.spyOn(consentSubmissionRepository, 'getByOrganisation').mockResolvedValue(([]) as any);
 
       // 1. Fails without override
       await expect(
@@ -226,11 +226,11 @@ describe('Phase 3B: Consent & Transport Integrity Tests', () => {
       ).rejects.toThrow(/Approved transport consent is required/);
 
       // 2. Succeeds with explicit override
-      vi.spyOn(transportPassengerRepository, 'create').mockResolvedValue({
+      vi.spyOn(transportPassengerRepository, 'create').mockResolvedValue(({
         id: 'p-override',
         eventTransportPlanId: 'plan-1',
         learnerId: 'learner-no-consent'
-      } as never);
+      } as never) as any);
 
       const passenger = await transportPassengerService.addPassenger(orgId, {
         eventTransportPlanId: 'plan-1',
@@ -252,8 +252,8 @@ describe('Phase 3B: Consent & Transport Integrity Tests', () => {
         returnStatus: 'pending'
       };
 
-      vi.spyOn(transportPassengerRepository, 'getByOrganisation').mockResolvedValue([existingPassenger as never]);
-      const updateSpy = vi.spyOn(transportPassengerRepository, 'update').mockResolvedValue(undefined);
+      vi.spyOn(transportPassengerRepository, 'getByOrganisation').mockResolvedValue(([existingPassenger as never]) as any);
+      const updateSpy = vi.spyOn(transportPassengerRepository, 'update').mockResolvedValue((undefined) as any);
 
       // Board
       await transportPassengerService.markBoarded(orgId, 'pass-1', actorId);

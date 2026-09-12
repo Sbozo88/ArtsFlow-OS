@@ -1,14 +1,14 @@
 import { BaseRepository } from './BaseRepository';
-import { EventStaff } from '../types';
+import { EventStaff, ResultSet } from '../types';
+import { where } from 'firebase/firestore';
 
 class EventStaffRepository extends BaseRepository<EventStaff> {
   constructor() {
     super('eventStaff');
   }
 
-  async getByEvent(organisationId: string, eventId: string): Promise<EventStaff[]> {
-    const items = await this.getByOrganisation(organisationId);
-    return items.filter(s => s.eventId === eventId);
+  async getByEvent(organisationId: string, eventId: string): Promise<ResultSet<EventStaff>> {
+    return this.getAllByOrganisation(organisationId, [where('eventId', '==', eventId)]);
   }
 }
 

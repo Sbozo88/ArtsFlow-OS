@@ -42,7 +42,8 @@ export const learnerService = {
   },
 
   async getLearners(orgId: string): Promise<Learner[]> {
-    return learnerRepository.getByOrganisation(orgId);
+    const result = await learnerRepository.getByOrganisation(orgId);
+    return result;
   },
 
   async getLearner(orgId: string, learnerId: string): Promise<Learner | null> {

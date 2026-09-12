@@ -49,7 +49,7 @@ describe('Core & Teaching Operations Test Suite (Phases 1A, 1B, 2A, 2B, 3A)', ()
   // ─── 1. Phase 1A: Learner & Guardian Linking ──────────────────────
   describe('Phase 1A: Learner-Guardian Linking', () => {
     it('successfully links a guardian to a learner', async () => {
-      vi.spyOn(learnerGuardianRepository, 'getGuardiansForLearner').mockResolvedValue([]);
+      vi.spyOn(learnerGuardianRepository, 'getGuardiansForLearner').mockResolvedValue(([]) as any);
       const mockLink: LearnerGuardian = {
         id: 'link-1',
         organisationId: orgId,
@@ -66,7 +66,7 @@ describe('Core & Teaching Operations Test Suite (Phases 1A, 1B, 2A, 2B, 3A)', ()
         updatedBy: actorId,
         status: 'active'
       };
-      vi.spyOn(learnerGuardianRepository, 'create').mockResolvedValue(mockLink);
+      vi.spyOn(learnerGuardianRepository, 'create').mockResolvedValue((mockLink) as any);
 
       const res = await learnerGuardianService.linkGuardian(orgId, actorId, {
         learnerId: 'learner-1',
@@ -91,7 +91,7 @@ describe('Core & Teaching Operations Test Suite (Phases 1A, 1B, 2A, 2B, 3A)', ()
     });
 
     it('rejects duplicate links for the same guardian and learner', async () => {
-      vi.spyOn(learnerGuardianRepository, 'getGuardiansForLearner').mockResolvedValue([
+      vi.spyOn(learnerGuardianRepository, 'getGuardiansForLearner').mockResolvedValue(([
         {
           id: 'link-existing',
           organisationId: orgId,
@@ -108,7 +108,7 @@ describe('Core & Teaching Operations Test Suite (Phases 1A, 1B, 2A, 2B, 3A)', ()
           updatedBy: actorId,
           status: 'active'
         }
-      ]);
+      ]) as any);
 
       await expect(
         learnerGuardianService.linkGuardian(orgId, actorId, {
@@ -140,7 +140,7 @@ describe('Core & Teaching Operations Test Suite (Phases 1A, 1B, 2A, 2B, 3A)', ()
         updatedBy: actorId,
         status: 'active'
       };
-      vi.spyOn(learnerGuardianRepository, 'getById').mockResolvedValue(mockLink);
+      vi.spyOn(learnerGuardianRepository, 'getById').mockResolvedValue((mockLink) as any);
       vi.spyOn(learnerGuardianRepository, 'softDelete').mockResolvedValue();
 
       await learnerGuardianService.unlinkGuardian(orgId, actorId, 'link-1');
@@ -163,9 +163,9 @@ describe('Core & Teaching Operations Test Suite (Phases 1A, 1B, 2A, 2B, 3A)', ()
     it('creates an active enrolment when learner and group exist without duplicate', async () => {
       const mockLearner = { id: 'learner-1', organisationId: orgId } as Learner;
       const mockGroup = { id: 'group-1', organisationId: orgId, programmeId: 'prog-1' } as ProgrammeGroup;
-      vi.spyOn(learnerRepository, 'getById').mockResolvedValue(mockLearner);
-      vi.spyOn(programmeGroupRepository, 'getById').mockResolvedValue(mockGroup);
-      vi.spyOn(enrolmentRepository, 'getActiveDuplicate').mockResolvedValue(null);
+      vi.spyOn(learnerRepository, 'getById').mockResolvedValue((mockLearner) as any);
+      vi.spyOn(programmeGroupRepository, 'getById').mockResolvedValue((mockGroup) as any);
+      vi.spyOn(enrolmentRepository, 'getActiveDuplicate').mockResolvedValue((null) as any);
 
       const mockEnrolment: Enrolment = {
         id: 'enrol-1',
@@ -181,7 +181,7 @@ describe('Core & Teaching Operations Test Suite (Phases 1A, 1B, 2A, 2B, 3A)', ()
         updatedBy: actorId,
         status: 'active'
       };
-      vi.spyOn(enrolmentRepository, 'create').mockResolvedValue(mockEnrolment);
+      vi.spyOn(enrolmentRepository, 'create').mockResolvedValue((mockEnrolment) as any);
 
       const res = await enrolmentService.createEnrolment(orgId, actorId, {
         learnerId: 'learner-1',
@@ -205,9 +205,9 @@ describe('Core & Teaching Operations Test Suite (Phases 1A, 1B, 2A, 2B, 3A)', ()
     it('rejects duplicate active enrolments in the same group', async () => {
       const mockLearner = { id: 'learner-1', organisationId: orgId } as Learner;
       const mockGroup = { id: 'group-1', organisationId: orgId, programmeId: 'prog-1' } as ProgrammeGroup;
-      vi.spyOn(learnerRepository, 'getById').mockResolvedValue(mockLearner);
-      vi.spyOn(programmeGroupRepository, 'getById').mockResolvedValue(mockGroup);
-      vi.spyOn(enrolmentRepository, 'getActiveDuplicate').mockResolvedValue({ id: 'existing-enrol' } as Enrolment);
+      vi.spyOn(learnerRepository, 'getById').mockResolvedValue((mockLearner) as any);
+      vi.spyOn(programmeGroupRepository, 'getById').mockResolvedValue((mockGroup) as any);
+      vi.spyOn(enrolmentRepository, 'getActiveDuplicate').mockResolvedValue(({ id: 'existing-enrol' } as Enrolment) as any);
 
       await expect(
         enrolmentService.createEnrolment(orgId, actorId, {
@@ -219,7 +219,7 @@ describe('Core & Teaching Operations Test Suite (Phases 1A, 1B, 2A, 2B, 3A)', ()
     });
 
     it('records attendance and prevents duplicate submission for same session and learner', async () => {
-      vi.spyOn(attendanceRepository, 'getDuplicate').mockResolvedValue(null);
+      vi.spyOn(attendanceRepository, 'getDuplicate').mockResolvedValue((null) as any);
       const mockAtt: Attendance = {
         id: 'att-1',
         organisationId: orgId,
@@ -233,7 +233,7 @@ describe('Core & Teaching Operations Test Suite (Phases 1A, 1B, 2A, 2B, 3A)', ()
         updatedBy: actorId,
         status: 'active'
       };
-      vi.spyOn(attendanceRepository, 'create').mockResolvedValue(mockAtt);
+      vi.spyOn(attendanceRepository, 'create').mockResolvedValue((mockAtt) as any);
 
       const res = await attendanceService.markAttendance(orgId, actorId, {
         sessionId: 'session-1',
@@ -245,7 +245,7 @@ describe('Core & Teaching Operations Test Suite (Phases 1A, 1B, 2A, 2B, 3A)', ()
       expect(res.attendanceStatus).toBe('present');
 
       // Attempting second time throws duplicate error
-      vi.spyOn(attendanceRepository, 'getDuplicate').mockResolvedValue(mockAtt);
+      vi.spyOn(attendanceRepository, 'getDuplicate').mockResolvedValue((mockAtt) as any);
       await expect(
         attendanceService.markAttendance(orgId, actorId, {
           sessionId: 'session-1',
@@ -287,7 +287,7 @@ describe('Core & Teaching Operations Test Suite (Phases 1A, 1B, 2A, 2B, 3A)', ()
         updatedBy: actorId,
         status: 'active'
       };
-      vi.spyOn(attendanceRepository, 'create').mockResolvedValue(newAtt);
+      vi.spyOn(attendanceRepository, 'create').mockResolvedValue((newAtt) as any);
 
       const results = await attendanceService.bulkMarkAttendance(orgId, actorId, 'session-1', [
         { learnerId: 'learner-1', attendanceStatus: 'late', arrivalTime: '14:15' },
@@ -325,8 +325,8 @@ describe('Core & Teaching Operations Test Suite (Phases 1A, 1B, 2A, 2B, 3A)', ()
         updatedBy: actorId,
         status: 'active'
       };
-      vi.spyOn(followUpRepository, 'create').mockResolvedValue(mockFollowUp);
-      vi.spyOn(followUpRepository, 'getById').mockResolvedValue(mockFollowUp);
+      vi.spyOn(followUpRepository, 'create').mockResolvedValue((mockFollowUp) as any);
+      vi.spyOn(followUpRepository, 'getById').mockResolvedValue((mockFollowUp) as any);
       vi.spyOn(followUpRepository, 'update').mockResolvedValue();
 
       const created = await followUpService.createFollowUp(orgId, actorId, {
@@ -369,9 +369,9 @@ describe('Core & Teaching Operations Test Suite (Phases 1A, 1B, 2A, 2B, 3A)', ()
         updatedBy: actorId,
         status: 'active'
       };
-      vi.spyOn(instrumentRepository, 'getById').mockResolvedValue(mockInst);
-      vi.spyOn(learnerRepository, 'getById').mockResolvedValue({ id: 'learner-1', organisationId: orgId } as Learner);
-      vi.spyOn(instrumentAllocationRepository, 'getActiveByInstrumentId').mockResolvedValue(null);
+      vi.spyOn(instrumentRepository, 'getById').mockResolvedValue((mockInst) as any);
+      vi.spyOn(learnerRepository, 'getById').mockResolvedValue(({ id: 'learner-1', organisationId: orgId } as Learner) as any);
+      vi.spyOn(instrumentAllocationRepository, 'getActiveByInstrumentId').mockResolvedValue((null) as any);
 
       const mockAlloc: InstrumentAllocation = {
         id: 'alloc-1',
@@ -387,7 +387,7 @@ describe('Core & Teaching Operations Test Suite (Phases 1A, 1B, 2A, 2B, 3A)', ()
         updatedBy: actorId,
         status: 'active'
       };
-      vi.spyOn(instrumentAllocationRepository, 'create').mockResolvedValue(mockAlloc);
+      vi.spyOn(instrumentAllocationRepository, 'create').mockResolvedValue((mockAlloc) as any);
       vi.spyOn(instrumentRepository, 'update').mockResolvedValue();
 
       const alloc = await instrumentAllocationService.allocateInstrument(
@@ -420,8 +420,8 @@ describe('Core & Teaching Operations Test Suite (Phases 1A, 1B, 2A, 2B, 3A)', ()
         updatedBy: actorId,
         status: 'active'
       };
-      vi.spyOn(instrumentAllocationRepository, 'getById').mockResolvedValue(mockAlloc);
-      vi.spyOn(instrumentRepository, 'getById').mockResolvedValue({
+      vi.spyOn(instrumentAllocationRepository, 'getById').mockResolvedValue((mockAlloc) as any);
+      vi.spyOn(instrumentRepository, 'getById').mockResolvedValue(({
         id: 'inst-1',
         organisationId: orgId,
         assetNumber: 'INST-001',
@@ -429,7 +429,7 @@ describe('Core & Teaching Operations Test Suite (Phases 1A, 1B, 2A, 2B, 3A)', ()
         ownershipType: 'organisation_owned',
         condition: 'good',
         instrumentStatus: 'allocated'
-      } as Instrument);
+      } as Instrument) as any);
       vi.spyOn(instrumentAllocationRepository, 'update').mockResolvedValue();
       vi.spyOn(instrumentRepository, 'update').mockResolvedValue();
 
@@ -474,9 +474,9 @@ describe('Core & Teaching Operations Test Suite (Phases 1A, 1B, 2A, 2B, 3A)', ()
         updatedBy: actorId,
         status: 'active'
       };
-      vi.spyOn(costumeRepository, 'getById').mockResolvedValue(mockCostume);
-      vi.spyOn(learnerRepository, 'getById').mockResolvedValue({ id: 'learner-1', organisationId: orgId } as Learner);
-      vi.spyOn(costumeAllocationRepository, 'getByOrganisation').mockResolvedValue([]);
+      vi.spyOn(costumeRepository, 'getById').mockResolvedValue((mockCostume) as any);
+      vi.spyOn(learnerRepository, 'getById').mockResolvedValue(({ id: 'learner-1', organisationId: orgId } as Learner) as any);
+      vi.spyOn(costumeAllocationRepository, 'getByOrganisation').mockResolvedValue(([]) as any);
 
       const mockAlloc: CostumeAllocation = {
         id: 'costume-alloc-1',
@@ -492,7 +492,7 @@ describe('Core & Teaching Operations Test Suite (Phases 1A, 1B, 2A, 2B, 3A)', ()
         updatedBy: actorId,
         status: 'active'
       };
-      vi.spyOn(costumeAllocationRepository, 'create').mockResolvedValue(mockAlloc);
+      vi.spyOn(costumeAllocationRepository, 'create').mockResolvedValue((mockAlloc) as any);
       vi.spyOn(costumeRepository, 'update').mockResolvedValue();
 
       const alloc = await costumeAllocationService.allocateCostume(
@@ -528,7 +528,7 @@ describe('Core & Teaching Operations Test Suite (Phases 1A, 1B, 2A, 2B, 3A)', ()
         updatedBy: actorId,
         status: 'active'
       };
-      vi.spyOn(eventRepository, 'create').mockResolvedValue(mockEvent);
+      vi.spyOn(eventRepository, 'create').mockResolvedValue((mockEvent) as any);
 
       const created = await eventService.createEvent(
         orgId,
@@ -569,10 +569,10 @@ describe('Core & Teaching Operations Test Suite (Phases 1A, 1B, 2A, 2B, 3A)', ()
         updatedBy: actorId,
         status: 'active'
       };
-      vi.spyOn(eventRepository, 'getById').mockResolvedValue({ id: 'event-1', organisationId: orgId } as Event);
-      vi.spyOn(learnerRepository, 'getById').mockResolvedValue({ id: 'learner-1', organisationId: orgId } as Learner);
-      vi.spyOn(eventParticipantRepository, 'getByOrganisation').mockResolvedValue([]);
-      vi.spyOn(eventParticipantRepository, 'create').mockResolvedValue(mockParticipant);
+      vi.spyOn(eventRepository, 'getById').mockResolvedValue(({ id: 'event-1', organisationId: orgId } as Event) as any);
+      vi.spyOn(learnerRepository, 'getById').mockResolvedValue(({ id: 'learner-1', organisationId: orgId } as Learner) as any);
+      vi.spyOn(eventParticipantRepository, 'getByOrganisation').mockResolvedValue(([]) as any);
+      vi.spyOn(eventParticipantRepository, 'create').mockResolvedValue((mockParticipant) as any);
 
       const res = await eventParticipantService.addEventParticipant(
         orgId,
@@ -588,7 +588,7 @@ describe('Core & Teaching Operations Test Suite (Phases 1A, 1B, 2A, 2B, 3A)', ()
       expect(res.participationStatus).toBe('planned');
 
       // Duplicate check
-      vi.spyOn(eventParticipantRepository, 'getByOrganisation').mockResolvedValue([mockParticipant]);
+      vi.spyOn(eventParticipantRepository, 'getByOrganisation').mockResolvedValue(([mockParticipant]) as any);
       await expect(
         eventParticipantService.addEventParticipant(
           orgId,

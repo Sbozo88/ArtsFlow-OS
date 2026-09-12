@@ -46,6 +46,7 @@ export const costumeService = {
   },
 
   async getCostumes(orgId: string): Promise<Costume[]> {
-    return costumeRepository.getByOrganisation(orgId);
+    const rs = await costumeRepository.getByOrganisation(orgId);
+    return rs;
   }
 };

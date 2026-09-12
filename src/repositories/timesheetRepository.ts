@@ -1,23 +1,24 @@
 import { BaseRepository } from './BaseRepository';
-import type { Timesheet, TimesheetStatus } from '../types';
+import type { Timesheet, TimesheetStatus, ResultSet } from '../types';
+import { where, or } from 'firebase/firestore';
 
 class TimesheetRepository extends BaseRepository<Timesheet> {
   constructor() {
     super('timesheets');
   }
 
-  async getByStaffId(organisationId: string, staffId: string): Promise<Timesheet[]> {
-    const items = await this.getByOrganisation(organisationId);
-    return items
-      .filter(t => t.staffId === staffId)
-      .sort((a, b) => b.periodStart.localeCompare(a.periodStart));
+  async getByStaffId(organisationId: string, staffId: string): Promise<ResultSet<Timesheet>> {
+    const items = await this.getAllByOrganisation(organisationId, [where('staffId', '==', staffId)]);
+    items.sort((a, b) => b.periodStart.localeCompare(a.periodStart));
+    return items;
   }
 
-  async getPendingReview(organisationId: string): Promise<Timesheet[]> {
-    const items = await this.getByOrganisation(organisationId);
-    return items
-      .filter(t => t.timesheetStatus === 'submitted' || t.timesheetStatus === 'under_review' || t.timesheetStatus === 'verified')
-      .sort((a, b) => (b.submittedAt || b.createdAt).localeCompare(a.submittedAt || a.createdAt));
+  async getPendingReview(organisationId: string): Promise<ResultSet<Timesheet>> {
+    const items = await this.getAllByOrganisation(organisationId, [
+      or(where('timesheetStatus', '==', 'submitted'), where('timesheetStatus', '==', 'under_review'), where('timesheetStatus', '==', 'verified'))
+    ]);
+    items.sort((a, b) => (b.submittedAt || b.createdAt).localeCompare(a.submittedAt || a.createdAt));
+    return items;
   }
 
   async updateStatus(

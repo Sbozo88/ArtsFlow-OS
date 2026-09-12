@@ -39,7 +39,7 @@ export const useOutstandingBalances = () => {
       const today = new Date().toISOString().split('T')[0];
 
       // Group active invoices with balance > 0 by learner
-      const byLearner = new Map<string, typeof allInvoices>();
+      const byLearner = new Map<string, Array<(typeof allInvoices)[number]>>();
       for (const inv of allInvoices) {
         if (inv.invoiceStatus === 'cancelled') continue;
         if (!byLearner.has(inv.learnerId)) {
@@ -109,7 +109,7 @@ export const useOutstandingBalances = () => {
         const guardianMap = new Map(allGuardians.map(g => [g.id, g]));
         const today = new Date().toISOString().split('T')[0];
 
-        const byLearner = new Map<string, typeof allInvoices>();
+        const byLearner = new Map<string, Array<(typeof allInvoices)[number]>>();
         for (const inv of allInvoices) {
           if (inv.invoiceStatus === 'cancelled') continue;
           if (!byLearner.has(inv.learnerId)) {

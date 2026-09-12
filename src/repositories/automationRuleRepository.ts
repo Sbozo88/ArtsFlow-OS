@@ -1,24 +1,22 @@
 import { BaseRepository } from './BaseRepository';
-import { AutomationRule, RuleCategory, RuleStatus } from '../types';
+import { AutomationRule, RuleCategory, RuleStatus, ResultSet } from '../types';
+import { where } from 'firebase/firestore';
 
 class AutomationRuleRepository extends BaseRepository<AutomationRule> {
   constructor() {
     super('automationRules');
   }
 
-  async getActiveRules(organisationId: string): Promise<AutomationRule[]> {
-    const rules = await this.getByOrganisation(organisationId);
-    return rules.filter(r => r.ruleStatus === 'active');
+  async getActiveRules(organisationId: string): Promise<ResultSet<AutomationRule>> {
+    return this.getAllByOrganisation(organisationId, [where('ruleStatus', '==', 'active')]);
   }
 
-  async getByCategory(organisationId: string, category: RuleCategory): Promise<AutomationRule[]> {
-    const rules = await this.getByOrganisation(organisationId);
-    return rules.filter(r => r.ruleCategory === category);
+  async getByCategory(organisationId: string, category: RuleCategory): Promise<ResultSet<AutomationRule>> {
+    return this.getAllByOrganisation(organisationId, [where('ruleCategory', '==', category)]);
   }
 
-  async getByStatus(organisationId: string, status: RuleStatus): Promise<AutomationRule[]> {
-    const rules = await this.getByOrganisation(organisationId);
-    return rules.filter(r => r.ruleStatus === status);
+  async getByStatus(organisationId: string, status: RuleStatus): Promise<ResultSet<AutomationRule>> {
+    return this.getAllByOrganisation(organisationId, [where('ruleStatus', '==', status)]);
   }
 }
 

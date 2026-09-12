@@ -4,7 +4,8 @@ import { auditService } from './auditService';
 
 export const consentTemplateService = {
   async getTemplates(organisationId: string): Promise<ConsentTemplate[]> {
-    return consentTemplateRepository.getByOrganisation(organisationId);
+    const rs = await consentTemplateRepository.getByOrganisation(organisationId);
+    return rs;
   },
 
   async getTemplate(organisationId: string, id: string): Promise<ConsentTemplate | null> {

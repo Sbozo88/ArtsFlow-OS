@@ -138,6 +138,7 @@ const BillingCheckoutReturnPage = lazy(() => import('./features/billing/pages/Bi
 const PortalSettingsPage = lazy(() => import('./features/settings/PortalSettingsPage').then(m => ({ default: m.PortalSettingsPage })));
 const StaffSettingsPage = lazy(() => import('./features/settings/StaffSettingsPage').then(m => ({ default: m.StaffSettingsPage })));
 const CommunicationSettingsPage = lazy(() => import('./features/settings/CommunicationSettingsPage').then(m => ({ default: m.CommunicationSettingsPage })));
+const DataManagementPage = lazy(() => import('./features/settings/DataManagementPage').then(m => ({ default: m.DataManagementPage })));
 const AutomationSettingsPage = lazy(() => import('./features/settings/AutomationSettingsPage').then(m => ({ default: m.AutomationSettingsPage })));
 const UsersAndRolesPage = lazy(() => import('./features/settings/UsersAndRolesPage').then(m => ({ default: m.UsersAndRolesPage })));
 const BrandingSettingsPage = lazy(() => import('./features/settings/BrandingSettingsPage').then(m => ({ default: m.BrandingSettingsPage })));
@@ -397,6 +398,7 @@ function App() {
                       <Route path="settings/automation" element={<AutomationSettingsPage />} />
                       <Route path="settings/users" element={<UsersAndRolesPage />} />
                       <Route path="settings/branding" element={<BrandingSettingsPage />} />
+                      <Route path="settings/data" element={<DataManagementPage />} />
                       <Route path="settings/system" element={<SystemSettingsPage />} />
                       <Route path="settings/audit" element={<SettingsAuditPage />} />
 

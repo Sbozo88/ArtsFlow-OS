@@ -143,7 +143,7 @@ export const reportingService = {
           const learnerAttMap = new Map<string, typeof attendance>();
           for (const a of filteredAttendance) {
             if (!learnerAttMap.has(a.learnerId)) {
-              learnerAttMap.set(a.learnerId, []);
+              learnerAttMap.set(a.learnerId, [] as any);
             }
             learnerAttMap.get(a.learnerId)!.push(a);
           }

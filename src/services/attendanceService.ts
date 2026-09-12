@@ -1,6 +1,6 @@
 import { attendanceRepository } from '../repositories/attendanceRepository';
 import { auditService } from './auditService';
-import type { Attendance, AttendanceStatus } from '../types';
+import type { Attendance, AttendanceStatus, ResultSet } from '../types';
 
 export const attendanceService = {
   async markAttendance(
@@ -77,11 +77,11 @@ export const attendanceService = {
     return results;
   },
 
-  async getSessionAttendance(orgId: string, sessionId: string): Promise<Attendance[]> {
+  async getSessionAttendance(orgId: string, sessionId: string): Promise<ResultSet<Attendance>> {
     return attendanceRepository.getBySessionId(orgId, sessionId);
   },
 
-  async getLearnerAttendance(orgId: string, learnerId: string): Promise<Attendance[]> {
+  async getLearnerAttendance(orgId: string, learnerId: string): Promise<ResultSet<Attendance>> {
     return attendanceRepository.getByLearnerId(orgId, learnerId);
   },
 

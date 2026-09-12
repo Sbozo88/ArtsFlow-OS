@@ -1,37 +1,35 @@
 import { BaseRepository } from './BaseRepository';
-import type { Attendance } from '../types';
+import type { Attendance, ResultSet } from '../types';
 import { query, where, getDocs } from 'firebase/firestore';
+
+import { AttendanceSchema } from '../schemas/entities';
 
 class AttendanceRepository extends BaseRepository<Attendance> {
   constructor() {
-    super('attendance');
+    super('attendance', AttendanceSchema);
   }
 
-  async getBySessionId(orgId: string, sessionId: string): Promise<Attendance[]> {
+  async getBySessionId(orgId: string, sessionId: string): Promise<ResultSet<Attendance>> {
     const q = query(
       this.getCollection(),
       where('organisationId', '==', orgId),
       where('sessionId', '==', sessionId)
     );
     const snapshot = await getDocs(q);
-    return snapshot.docs
-      .map(doc => doc.data() as Attendance)
-      .filter(doc => doc.status !== 'deleted');
+    return this.decodeResultSet(snapshot.docs);
   }
 
-  async getByLearnerId(orgId: string, learnerId: string): Promise<Attendance[]> {
+  async getByLearnerId(orgId: string, learnerId: string): Promise<ResultSet<Attendance>> {
     const q = query(
       this.getCollection(),
       where('organisationId', '==', orgId),
       where('learnerId', '==', learnerId)
     );
     const snapshot = await getDocs(q);
-    return snapshot.docs
-      .map(doc => doc.data() as Attendance)
-      .filter(doc => doc.status !== 'deleted');
+    return this.decodeResultSet(snapshot.docs);
   }
 
-  async getByLearner(orgId: string, learnerId: string): Promise<Attendance[]> {
+  async getByLearner(orgId: string, learnerId: string): Promise<ResultSet<Attendance>> {
     return this.getByLearnerId(orgId, learnerId);
   }
 
@@ -43,10 +41,10 @@ class AttendanceRepository extends BaseRepository<Attendance> {
       where('learnerId', '==', learnerId)
     );
     const snapshot = await getDocs(q);
-    const docs = snapshot.docs
-      .map(doc => doc.data() as Attendance)
-      .filter(doc => doc.status !== 'deleted');
-    return docs.length > 0 ? docs[0] : null;
+    if (snapshot.empty) return null;
+    const data = this.decodeRecord(snapshot.docs[0].data(), snapshot.docs[0].id);
+    if (data && data.status !== 'deleted') return data;
+    return null;
   }
 }
 

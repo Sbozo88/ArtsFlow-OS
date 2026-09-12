@@ -15,7 +15,7 @@ import { learnerGuardianRepository } from '../../repositories/learnerGuardianRep
 
 vi.mock('../auditService', () => ({
   auditService: {
-    log: vi.fn().mockResolvedValue(undefined)
+    log: vi.fn().mockResolvedValue((undefined) as any)
   }
 }));
 
@@ -87,19 +87,19 @@ describe('Phase 4A: Finance & Payments Integrity Tests', () => {
     });
 
     it('creates charge with minor units calculation and assigns financial guardian if found', async () => {
-      vi.spyOn(learnerRepository, 'getById').mockResolvedValue({
+      vi.spyOn(learnerRepository, 'getById').mockResolvedValue(({
         id: 'learner-1',
         organisationId: orgId,
         firstName: 'Lerato'
-      } as never);
+      } as never) as any);
 
-      vi.spyOn(chargeTypeRepository, 'getById').mockResolvedValue({
+      vi.spyOn(chargeTypeRepository, 'getById').mockResolvedValue(({
         id: 'type-1',
         organisationId: orgId,
         name: 'Tuition'
-      } as never);
+      } as never) as any);
 
-      vi.spyOn(learnerGuardianRepository, 'getByOrganisation').mockResolvedValue([
+      vi.spyOn(learnerGuardianRepository, 'getByOrganisation').mockResolvedValue(([
         {
           id: 'lg-1',
           organisationId: orgId,
@@ -107,9 +107,9 @@ describe('Phase 4A: Finance & Payments Integrity Tests', () => {
           guardianId: 'guardian-99',
           financialContact: true
         } as never
-      ]);
+      ]) as any);
 
-      vi.spyOn(chargeRepository, 'getByOrganisation').mockResolvedValue([]);
+      vi.spyOn(chargeRepository, 'getByOrganisation').mockResolvedValue(([]) as any);
 
       const mockCreate = vi.spyOn(chargeRepository, 'create').mockImplementation(async (_org, _actor, data) => ({
         id: 'charge-new',
@@ -140,15 +140,15 @@ describe('Phase 4A: Finance & Payments Integrity Tests', () => {
     });
 
     it('waives charge requiring reason and approver, updating waivedAmount and status', async () => {
-      vi.spyOn(chargeRepository, 'getById').mockResolvedValue({
+      vi.spyOn(chargeRepository, 'getById').mockResolvedValue(({
         id: 'charge-1',
         organisationId: orgId,
         amount: 50000,
         waivedAmount: 0,
         chargeStatus: 'active'
-      } as never);
+      } as never) as any);
 
-      const updateSpy = vi.spyOn(chargeRepository, 'update').mockResolvedValue(undefined as never);
+      const updateSpy = vi.spyOn(chargeRepository, 'update').mockResolvedValue((undefined as never) as any);
 
       await chargeService.waiveCharge(orgId, 'charge-1', 50000, 'Hardship bursary', 'Principal Smith', actorId);
 
@@ -166,14 +166,14 @@ describe('Phase 4A: Finance & Payments Integrity Tests', () => {
 
   describe('3. Invoice Drafting, Calculation & Cancellation', () => {
     it('creates an invoice from uninvoiced charges and calculates totals accurately', async () => {
-      vi.spyOn(learnerRepository, 'getById').mockResolvedValue({
+      vi.spyOn(learnerRepository, 'getById').mockResolvedValue(({
         id: 'learner-1',
         organisationId: orgId,
         firstName: 'Sipho'
-      } as never);
+      } as never) as any);
 
-      vi.spyOn(learnerGuardianRepository, 'getByOrganisation').mockResolvedValue([]);
-      vi.spyOn(invoiceService, 'generateNextInvoiceNumber').mockResolvedValue('INV-2026-000001');
+      vi.spyOn(learnerGuardianRepository, 'getByOrganisation').mockResolvedValue(([]) as any);
+      vi.spyOn(invoiceService, 'generateNextInvoiceNumber').mockResolvedValue(('INV-2026-000001') as any);
 
       const mockCharges = [
         {
@@ -198,13 +198,13 @@ describe('Phase 4A: Finance & Payments Integrity Tests', () => {
         }
       ];
 
-      vi.spyOn(chargeRepository, 'getByOrganisation').mockResolvedValue(mockCharges as never);
+      vi.spyOn(chargeRepository, 'getByOrganisation').mockResolvedValue((mockCharges as never) as any);
       vi.spyOn(chargeRepository, 'getById').mockImplementation(async (_org, id) => {
         return mockCharges.find(c => c.id === id) as never || null;
       });
 
-      vi.spyOn(chargeRepository, 'update').mockResolvedValue(undefined as never);
-      vi.spyOn(invoiceLineItemRepository, 'create').mockResolvedValue({} as never);
+      vi.spyOn(chargeRepository, 'update').mockResolvedValue((undefined as never) as any);
+      vi.spyOn(invoiceLineItemRepository, 'create').mockResolvedValue(({} as never) as any);
 
       const invoiceCreateSpy = vi.spyOn(invoiceRepository, 'create').mockImplementation(async (_org, _actor, data) => ({
         id: 'inv-123',
@@ -234,22 +234,22 @@ describe('Phase 4A: Finance & Payments Integrity Tests', () => {
     });
 
     it('cancels invoice and restores linked charges back to active uninvoiced status', async () => {
-      vi.spyOn(invoiceRepository, 'getById').mockResolvedValue({
+      vi.spyOn(invoiceRepository, 'getById').mockResolvedValue(({
         id: 'inv-123',
         organisationId: orgId,
         amountPaid: 0,
         invoiceStatus: 'draft'
-      } as never);
+      } as never) as any);
 
-      vi.spyOn(paymentAllocationRepository, 'getByOrganisation').mockResolvedValue([]);
+      vi.spyOn(paymentAllocationRepository, 'getByOrganisation').mockResolvedValue(([]) as any);
 
-      vi.spyOn(invoiceLineItemRepository, 'getByOrganisation').mockResolvedValue([
+      vi.spyOn(invoiceLineItemRepository, 'getByOrganisation').mockResolvedValue(([
         { id: 'li-1', invoiceId: 'inv-123', chargeId: 'c1' } as never,
         { id: 'li-2', invoiceId: 'inv-123', chargeId: 'c2' } as never
-      ]);
+      ]) as any);
 
-      const chargeUpdateSpy = vi.spyOn(chargeRepository, 'update').mockResolvedValue(undefined as never);
-      const invoiceUpdateSpy = vi.spyOn(invoiceRepository, 'update').mockResolvedValue(undefined as never);
+      const chargeUpdateSpy = vi.spyOn(chargeRepository, 'update').mockResolvedValue((undefined as never) as any);
+      const invoiceUpdateSpy = vi.spyOn(invoiceRepository, 'update').mockResolvedValue((undefined as never) as any);
 
       await invoiceService.cancelInvoice(orgId, 'inv-123', 'Created in error', actorId);
 
@@ -270,22 +270,22 @@ describe('Phase 4A: Finance & Payments Integrity Tests', () => {
 
   describe('4. Payment Recording, Allocation & Reversal Rules', () => {
     it('prevents allocating more than the outstanding invoice balance', async () => {
-      vi.spyOn(paymentRepository, 'getById').mockResolvedValue({
+      vi.spyOn(paymentRepository, 'getById').mockResolvedValue(({
         id: 'pay-1',
         organisationId: orgId,
         amount: 100000,
         allocatedAmount: 0,
         paymentStatus: 'recorded'
-      } as never);
+      } as never) as any);
 
-      vi.spyOn(invoiceRepository, 'getById').mockResolvedValue({
+      vi.spyOn(invoiceRepository, 'getById').mockResolvedValue(({
         id: 'inv-1',
         organisationId: orgId,
         total: 50000,
         amountPaid: 0,
         balance: 50000,
         invoiceStatus: 'issued'
-      } as never);
+      } as never) as any);
 
       await expect(
         paymentAllocationService.allocatePayment(orgId, 'pay-1', 'inv-1', 60000, actorId)
@@ -293,31 +293,31 @@ describe('Phase 4A: Finance & Payments Integrity Tests', () => {
     });
 
     it('prevents allocating more than the unallocated payment balance', async () => {
-      vi.spyOn(paymentRepository, 'getById').mockResolvedValue({
+      vi.spyOn(paymentRepository, 'getById').mockResolvedValue(({
         id: 'pay-1',
         organisationId: orgId,
         amount: 30000,
         allocatedAmount: 20000, // 10000 remaining
         paymentStatus: 'partially_allocated'
-      } as never);
+      } as never) as any);
 
-      vi.spyOn(invoiceRepository, 'getById').mockResolvedValue({
+      vi.spyOn(invoiceRepository, 'getById').mockResolvedValue(({
         id: 'inv-1',
         organisationId: orgId,
         total: 50000,
         amountPaid: 0,
         balance: 50000,
         invoiceStatus: 'issued'
-      } as never);
+      } as never) as any);
 
-      vi.spyOn(paymentAllocationRepository, 'getByOrganisation').mockResolvedValue([
+      vi.spyOn(paymentAllocationRepository, 'getByOrganisation').mockResolvedValue(([
         {
           id: 'alloc-prior',
           organisationId: orgId,
           paymentId: 'pay-1',
           amount: 20000
         } as never
-      ]);
+      ]) as any);
 
       await expect(
         paymentAllocationService.allocatePayment(orgId, 'pay-1', 'inv-1', 15000, actorId)
@@ -325,15 +325,15 @@ describe('Phase 4A: Finance & Payments Integrity Tests', () => {
     });
 
     it('reverses payment and rolls back all allocations and affected invoice balances', async () => {
-      vi.spyOn(paymentRepository, 'getById').mockResolvedValue({
+      vi.spyOn(paymentRepository, 'getById').mockResolvedValue(({
         id: 'pay-1',
         organisationId: orgId,
         amount: 40000,
         allocatedAmount: 40000,
         paymentStatus: 'allocated'
-      } as never);
+      } as never) as any);
 
-      vi.spyOn(paymentAllocationRepository, 'getByOrganisation').mockResolvedValue([
+      vi.spyOn(paymentAllocationRepository, 'getByOrganisation').mockResolvedValue(([
         {
           id: 'alloc-1',
           organisationId: orgId,
@@ -341,11 +341,11 @@ describe('Phase 4A: Finance & Payments Integrity Tests', () => {
           invoiceId: 'inv-1',
           amount: 40000
         } as never
-      ]);
+      ]) as any);
 
-      vi.spyOn(paymentAllocationRepository, 'softDelete').mockResolvedValue(undefined as never);
-      const paymentUpdateSpy = vi.spyOn(paymentRepository, 'update').mockResolvedValue(undefined as never);
-      const recalculateSpy = vi.spyOn(invoiceService, 'recalculateInvoiceBalance').mockResolvedValue(undefined as never);
+      vi.spyOn(paymentAllocationRepository, 'softDelete').mockResolvedValue((undefined as never) as any);
+      const paymentUpdateSpy = vi.spyOn(paymentRepository, 'update').mockResolvedValue((undefined as never) as any);
+      const recalculateSpy = vi.spyOn(invoiceService, 'recalculateInvoiceBalance').mockResolvedValue((undefined as never) as any);
 
       await paymentService.reversePayment(orgId, 'pay-1', 'Bounced check', actorId);
 

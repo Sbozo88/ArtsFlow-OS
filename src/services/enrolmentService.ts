@@ -36,19 +36,23 @@ export const enrolmentService = {
   },
 
   async getEnrolments(orgId: string): Promise<Enrolment[]> {
-    return enrolmentRepository.getByOrganisation(orgId);
+    const rs = await enrolmentRepository.getByOrganisation(orgId);
+    return rs;
   },
 
   async getEnrolmentsByLearner(orgId: string, learnerId: string): Promise<Enrolment[]> {
-    return enrolmentRepository.getByLearnerId(orgId, learnerId);
+    const rs = await enrolmentRepository.getByLearnerId(orgId, learnerId);
+    return rs;
   },
 
   async getEnrolmentsByGroup(orgId: string, groupId: string): Promise<Enrolment[]> {
-    return enrolmentRepository.getByGroupId(orgId, groupId);
+    const rs = await enrolmentRepository.getByGroupId(orgId, groupId);
+    return rs;
   },
 
   async getActiveEnrolmentsByGroup(orgId: string, groupId: string): Promise<Enrolment[]> {
-    return enrolmentRepository.getActiveByGroupId(orgId, groupId);
+    const rs = await enrolmentRepository.getActiveByGroupId(orgId, groupId);
+    return rs;
   },
 
   async updateEnrolmentStatus(
